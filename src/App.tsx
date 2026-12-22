@@ -9,11 +9,15 @@ import { BookingForm } from './components/BookingForm';
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
 import { MockApiControl } from './components/MockApiControl';
+import { MyBookings } from './components/MyBookings';
 import { RoomList } from './components/RoomList';
 import { useUrlFilters } from './hooks/useUrlFilters';
 import { formatIstDate, formatIstTime } from './utils/datetime';
 
+type ActiveView = 'book' | 'bookings';
+
 export default function App() {
+  const [activeView, setActiveView] = useState<ActiveView>('book');
   const [nightDates, setNightDates] = useState<string[]>(() =>
     getAvailableNightDates()
   );
@@ -157,6 +161,22 @@ export default function App() {
     );
   }
 
+  function handleBookingCancelled(booking: Booking) {
+    setRooms((current) =>
+      current.map((room) =>
+        room.id === booking.roomTypeId
+          ? {
+              ...room,
+              remainingRooms: Math.min(
+                room.totalRooms,
+                room.remainingRooms + booking.rooms
+              ),
+            }
+          : room
+      )
+    );
+  }
+
   function handleResetData() {
     const nextDates = getAvailableNightDates();
     const nextDate = nextDates[1] ?? nextDates[0] ?? '';
@@ -180,53 +200,86 @@ export default function App() {
     <div className="min-h-screen bg-sandal-50">
       <Header />
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-        <FilterBar
-          guestHouses={guestHouses}
-          nightDates={nightDates}
-          selectedGuestHouseId={selectedGuestHouseId}
-          selectedDate={selectedDate}
-          loadingGuestHouses={loadingGuestHouses}
-          guestHouseError={guestHouseError}
-          onSelectGuestHouse={handleSelectGuestHouse}
-          onSelectDate={handleSelectDate}
-          onRetryGuestHouses={() => void loadGuestHouses()}
-        />
+        <nav aria-label="Primary sections" className="flex gap-2 border-b border-sandal-200 pb-3">
+          <button
+            type="button"
+            aria-current={activeView === 'book' ? 'page' : undefined}
+            onClick={() => setActiveView('book')}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              activeView === 'book'
+                ? 'bg-maroon-700 text-white'
+                : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
+            }`}
+          >
+            Room Availability
+          </button>
+          <button
+            type="button"
+            aria-current={activeView === 'bookings' ? 'page' : undefined}
+            onClick={() => setActiveView('bookings')}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              activeView === 'bookings'
+                ? 'bg-maroon-700 text-white'
+                : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
+            }`}
+          >
+            My Bookings
+          </button>
+        </nav>
 
-        {lastBooking ? (
-          <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
-            <h2 className="text-base font-bold">
-              Booking Confirmed — {lastBooking.id}
-            </h2>
-            <p className="mt-1 text-sm">
-              {lastBooking.rooms} room(s) booked at{' '}
-              <strong>{lastBooking.guestHouseName}</strong> ({lastBooking.roomType}) for{' '}
-              {formatIstDate(lastBooking.date)}, check-in{' '}
-              {formatIstTime(lastBooking.checkInTime)}.
-            </p>
-          </section>
-        ) : null}
+        {activeView === 'book' ? (
+          <>
+            <FilterBar
+              guestHouses={guestHouses}
+              nightDates={nightDates}
+              selectedGuestHouseId={selectedGuestHouseId}
+              selectedDate={selectedDate}
+              loadingGuestHouses={loadingGuestHouses}
+              guestHouseError={guestHouseError}
+              onSelectGuestHouse={handleSelectGuestHouse}
+              onSelectDate={handleSelectDate}
+              onRetryGuestHouses={() => void loadGuestHouses()}
+            />
 
-        <RoomList
-          rooms={rooms}
-          selectedRoomId={selectedRoomId}
-          loading={loadingRooms}
-          error={roomsError}
-          hasSelection={Boolean(selectedGuestHouseId && selectedDate)}
-          onSelectRoom={(room) => {
-            setLastBooking(null);
-            setSelectedRoomId(room.id);
-          }}
-          onRetry={() => void loadRooms(selectedGuestHouseId, selectedDate)}
-        />
+            {lastBooking ? (
+              <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
+                <h2 className="text-base font-bold">
+                  Booking Confirmed — {lastBooking.id}
+                </h2>
+                <p className="mt-1 text-sm">
+                  {lastBooking.rooms} room(s) booked at{' '}
+                  <strong>{lastBooking.guestHouseName}</strong> ({lastBooking.roomType}) for{' '}
+                  {formatIstDate(lastBooking.date)}, check-in{' '}
+                  {formatIstTime(lastBooking.checkInTime)}.
+                </p>
+              </section>
+            ) : null}
 
-        {selectedGuestHouse && selectedRoom ? (
-          <BookingForm
-            key={selectedRoom.id}
-            guestHouse={selectedGuestHouse}
-            room={selectedRoom}
-            onBookingSuccess={handleBookingSuccess}
-          />
-        ) : null}
+            <RoomList
+              rooms={rooms}
+              selectedRoomId={selectedRoomId}
+              loading={loadingRooms}
+              error={roomsError}
+              hasSelection={Boolean(selectedGuestHouseId && selectedDate)}
+              onSelectRoom={(room) => {
+                setLastBooking(null);
+                setSelectedRoomId(room.id);
+              }}
+              onRetry={() => void loadRooms(selectedGuestHouseId, selectedDate)}
+            />
+
+            {selectedGuestHouse && selectedRoom ? (
+              <BookingForm
+                key={selectedRoom.id}
+                guestHouse={selectedGuestHouse}
+                room={selectedRoom}
+                onBookingSuccess={handleBookingSuccess}
+              />
+            ) : null}
+          </>
+        ) : (
+          <MyBookings onBookingCancelled={handleBookingCancelled} />
+        )}
       </main>
       <MockApiControl onResetData={handleResetData} />
     </div>
