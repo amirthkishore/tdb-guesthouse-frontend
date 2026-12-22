@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-sandal-50 text-stone-900 font-sans;
+  }
+
+  :focus-visible {
+    outline: 2px solid #721c18;
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,187 @@
+import { isCheckInPassed } from '../utils/datetime';
+import { createSeedState } from './seed';
+import {
+  ApiError,
+  type Booking,
+  type CreateBookingRequest,
+  type GuestHouse,
+  type MockApiConfig,
+  type RoomTypeAvailability,
+} from './types';
+
+export function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+const DEFAULT_CONFIG: MockApiConfig = {
+  minLatencyMs: 200,
+  maxLatencyMs: 1500,
+  failureRate: 0.2,
+};
+
+let config: MockApiConfig = { ...DEFAULT_CONFIG };
+let state = createSeedState();
+let bookingSequence = 1003;
+
+function wait(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function getRandomLatencyMs(): number {
+  const min = Math.max(0, config.minLatencyMs);
+  const max = Math.max(min, config.maxLatencyMs);
+  return Math.floor(min + Math.random() * (max - min + 1));
+}
+
+async function simulateNetwork(operation: string): Promise<void> {
+  await wait(getRandomLatencyMs());
+  if (Math.random() < config.failureRate) {
+    throw new ApiError(
+      'NETWORK_ERROR',
+      `Temporary network error while trying to ${operation}. Please try again.`
+    );
+  }
+}
+
+export function getMockApiConfig(): MockApiConfig {
+  return { ...config };
+}
+
+export function configureMockApi(partial: Partial<MockApiConfig>): void {
+  config = { ...config, ...partial };
+}
+
+export function resetMockApi(now: Date = new Date()): void {
+  state = createSeedState(now);
+  bookingSequence = 1003;
+  config = { ...DEFAULT_CONFIG };
+}
+
+export function getAvailableNightDates(): string[] {
+  return [...state.nightDates];
+}
+
+export async function getGuestHouses(): Promise<GuestHouse[]> {
+  await simulateNetwork('load guest houses');
+  return state.guestHouses.map((gh) => ({ ...gh }));
+}
+
+export async function getRooms(
+  guestHouseId: string,
+  date: string
+): Promise<RoomTypeAvailability[]> {
+  await simulateNetwork('load room availability');
+  return state.rooms
+    .filter((room) => room.guestHouseId === guestHouseId && room.date === date)
+    .map((room) => ({ ...room }));
+}
+
+export async function createBooking(request: CreateBookingRequest): Promise<Booking> {
+  await simulateNetwork('create booking');
+
+  const trimmedName = request.devoteeName.trim();
+  const normalizedPhone = normalizePhone(request.phone);
+
+  if (trimmedName.length < 2) {
+    throw new ApiError('VALIDATION_ERROR', 'Please enter a valid devotee name.');
+  }
+  if (normalizedPhone.length !== 10) {
+    throw new ApiError('VALIDATION_ERROR', 'Please enter a valid 10-digit mobile number.');
+  }
+  if (!Number.isInteger(request.rooms) || request.rooms < 1) {
+    throw new ApiError('VALIDATION_ERROR', 'Number of rooms must be at least 1.');
+  }
+
+  const room = state.rooms.find(
+    (entry) =>
+      entry.id === request.roomTypeId &&
+      entry.guestHouseId === request.guestHouseId &&
+      entry.date === request.date
+  );
+  if (!room) {
+    throw new ApiError('NOT_FOUND', 'Selected room type was not found for this night.');
+  }
+
+  if (isCheckInPassed(room.checkInTime)) {
+    throw new ApiError(
+      'CHECK_IN_PASSED',
+      'Check-in time for this night has already passed.'
+    );
+  }
+
+  if (request.rooms > room.remainingRooms) {
+    throw new ApiError(
+      'INSUFFICIENT_ROOMS',
+      `Only ${room.remainingRooms} room(s) remaining for ${room.roomType}.`
+    );
+  }
+
+  const guestHouse = state.guestHouses.find((gh) => gh.id === request.guestHouseId);
+  if (!guestHouse) {
+    throw new ApiError('NOT_FOUND', 'Selected guest house was not found.');
+  }
+
+  room.remainingRooms -= request.rooms;
+
+  const booking: Booking = {
+    id: `TDB-${bookingSequence++}`,
+    guestHouseId: guestHouse.id,
+    guestHouseName: guestHouse.name,
+    date: request.date,
+    roomTypeId: room.id,
+    roomType: room.roomType,
+    checkInTime: room.checkInTime,
+    devoteeName: trimmedName,
+    phone: normalizedPhone,
+    rooms: request.rooms,
+    status: 'confirmed',
+    createdAt: new Date().toISOString(),
+  };
+
+  state.bookings.unshift(booking);
+  return { ...booking };
+}
+
+export async function getBookings(phone: string): Promise<Booking[]> {
+  await simulateNetwork('load bookings');
+  const normalizedPhone = normalizePhone(phone);
+  if (normalizedPhone.length !== 10) {
+    throw new ApiError('VALIDATION_ERROR', 'Please enter a valid 10-digit mobile number.');
+  }
+  return state.bookings
+    .filter((booking) => booking.phone === normalizedPhone)
+    .map((booking) => ({ ...booking }));
+}
+
+export async function cancelBooking(bookingId: string): Promise<Booking> {
+  await simulateNetwork('cancel booking');
+  const booking = state.bookings.find((entry) => entry.id === bookingId);
+  if (!booking) {
+    throw new ApiError('NOT_FOUND', 'Booking not found.');
+  }
+  if (booking.status === 'cancelled') {
+    throw new ApiError('ALREADY_CANCELLED', 'This booking is already cancelled.');
+  }
+  if (isCheckInPassed(booking.checkInTime)) {
+    throw new ApiError(
+      'CHECK_IN_PASSED',
+      'Cancellation is closed because the check-in time has already passed.'
+    );
+  }
+
+  booking.status = 'cancelled';
+  const room = state.rooms.find((entry) => entry.id === booking.roomTypeId);
+  if (room) {
+    room.remainingRooms = Math.min(room.totalRooms, room.remainingRooms + booking.rooms);
+  }
+
+  return { ...booking };
+}
