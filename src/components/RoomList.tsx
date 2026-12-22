@@ -1,6 +1,7 @@
 import type { RoomTypeAvailability } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
-import { formatIstTime, isCheckInPassed } from '../utils/datetime';
+import { RoomCard } from './RoomCard';
+import { AlertBanner } from './ui/AlertBanner';
 
 interface RoomListProps {
   rooms: RoomTypeAvailability[];
@@ -12,6 +13,7 @@ interface RoomListProps {
   onRetry: () => void;
 }
 
+/** Shows room availability across loading, error, empty, and loaded states. */
 export function RoomList({
   rooms,
   selectedRoomId,
@@ -21,7 +23,7 @@ export function RoomList({
   onSelectRoom,
   onRetry,
 }: RoomListProps) {
-  const { t, dateLocale } = useI18n();
+  const { t } = useI18n();
 
   if (!hasSelection) {
     return null;
@@ -34,126 +36,49 @@ export function RoomList({
           {t.roomListHeading}
         </h2>
         {!loading && !error && rooms.length > 0 ? (
-          <span className="text-xs font-medium text-stone-600">
+          <span className="rounded-full bg-sandal-200/70 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
             {t.roomTypesCount(rooms.length)}
           </span>
         ) : null}
       </div>
 
       {loading ? (
-        <div
-          aria-busy="true"
-          className="rounded-xl border border-sandal-200 bg-white p-6 text-center shadow-sm"
-        >
+        <div aria-busy="true" className="space-y-3">
           <p className="text-sm font-medium text-stone-700">{t.loadingRooms}</p>
+          {[0, 1].map((idx) => (
+            <div
+              key={idx}
+              aria-hidden="true"
+              className="animate-pulse rounded-2xl border border-sandal-200 bg-white p-5 motion-reduce:animate-none"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-2">
+                  <div className="h-5 w-44 rounded bg-sandal-200" />
+                  <div className="h-4 w-72 max-w-full rounded bg-sandal-100" />
+                  <div className="h-1.5 w-48 rounded-full bg-sandal-100" />
+                </div>
+                <div className="h-11 w-32 rounded-lg bg-sandal-200" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-maroon-200 bg-maroon-50 p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-maroon-800">{error}</p>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-maroon-700 px-4 py-2 text-sm font-medium text-white hover:bg-maroon-800"
-            >
-              {t.retry}
-            </button>
-          </div>
-        </div>
+        <AlertBanner message={error} actionLabel={t.retry} onAction={onRetry} />
       ) : rooms.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center">
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
           <p className="text-sm font-semibold text-stone-800">{t.emptyRoomsTitle}</p>
           <p className="mt-1 text-xs text-stone-600">{t.emptyRoomsHint}</p>
         </div>
       ) : (
         <ul className="grid gap-3">
-          {rooms.map((room) => {
-            const checkInClosed = isCheckInPassed(room.checkInTime);
-            const soldOut = room.remainingRooms <= 0;
-            const disabled = checkInClosed || soldOut;
-            const isSelected = room.id === selectedRoomId && !disabled;
-
-            return (
-              <li
-                key={room.id}
-                className={`rounded-xl border p-4 shadow-sm transition-colors sm:p-5 ${
-                  isSelected
-                    ? 'border-maroon-700 bg-maroon-50/40 ring-1 ring-maroon-700'
-                    : 'border-sandal-200 bg-white'
-                }`}
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-stone-900">
-                        {room.roomType}
-                      </h3>
-                      {checkInClosed ? (
-                        <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
-                          {t.statusCheckInPassed}
-                        </span>
-                      ) : soldOut ? (
-                        <span className="rounded-full bg-maroon-100 px-2.5 py-0.5 text-xs font-semibold text-maroon-800">
-                          {t.statusFullyBooked}
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
-                          {t.statusAvailable}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-700">
-                      <span>
-                        {t.checkInLabel}:{' '}
-                        <strong className="font-semibold text-stone-900">
-                          {formatIstTime(room.checkInTime, dateLocale)}
-                        </strong>
-                      </span>
-                      <span>
-                        {t.remainingLabel}:{' '}
-                        <strong className="font-semibold text-stone-900">
-                          {t.remainingOfTotal(room.remainingRooms, room.totalRooms)}
-                        </strong>
-                      </span>
-                      <span>
-                        {t.tariffLabel}:{' '}
-                        <strong className="font-semibold text-stone-900">
-                          ₹{room.pricePerNightInr.toLocaleString(dateLocale)} / {t.perNight}
-                        </strong>
-                      </span>
-                    </div>
-
-                    {checkInClosed ? (
-                      <p className="text-xs text-stone-600">{t.reasonCheckInPassed}</p>
-                    ) : soldOut ? (
-                      <p className="text-xs text-maroon-800">{t.reasonFullyBooked}</p>
-                    ) : null}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectRoom(room)}
-                    className={`inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-600 ${
-                      isSelected
-                        ? 'bg-maroon-800 text-white'
-                        : 'bg-maroon-700 text-white hover:bg-maroon-800'
-                    }`}
-                  >
-                    {disabled
-                      ? checkInClosed
-                        ? t.btnCheckInPassed
-                        : t.btnFullyBooked
-                      : isSelected
-                        ? t.btnSelected
-                        : t.btnSelectRoom}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {rooms.map((room) => (
+            <RoomCard
+              key={room.id}
+              room={room}
+              isSelected={room.id === selectedRoomId}
+              onSelect={onSelectRoom}
+            />
+          ))}
         </ul>
       )}
     </section>

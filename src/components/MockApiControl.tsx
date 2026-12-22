@@ -6,11 +6,13 @@ import {
 } from '../api/mockApi';
 import { DEMO_DEVOTEE_PHONE } from '../api/seed';
 import { useI18n } from '../i18n/I18nContext';
+import { Button } from './ui/Button';
 
 interface MockApiControlProps {
   onResetData: () => void;
 }
 
+/** Collapsed developer panel for testing network failures, post-commit drops, and resets. */
 export function MockApiControl({ onResetData }: MockApiControlProps) {
   const { t } = useI18n();
   const [failurePercent, setFailurePercent] = useState(() =>
@@ -40,11 +42,11 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
 
   return (
     <footer className="mx-auto mt-10 max-w-5xl px-4 pb-8">
-      <details className="rounded-xl border border-sandal-200 bg-white/80 text-sm text-stone-700">
+      <details className="rounded-2xl border border-sandal-200 bg-white/80 text-sm text-stone-700">
         <summary className="cursor-pointer px-4 py-3 font-medium text-stone-800 hover:text-maroon-800">
           {t.mockControlsSummary(failurePercent)}
         </summary>
-        <div className="flex flex-col gap-4 border-t border-sandal-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-t border-sandal-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex flex-1 flex-col gap-1.5 sm:max-w-xs">
             <span className="font-medium text-stone-800">
               {t.mockFailureRateLabel(failurePercent)}
@@ -69,13 +71,9 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
             {t.mockDropAfterCommit}
           </label>
           <p className="text-xs text-stone-600">{t.mockControlsHint(DEMO_DEVOTEE_PHONE)}</p>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-          >
+          <Button variant="secondary" size="sm" onClick={handleReset}>
             {t.btnResetDemoData}
-          </button>
+          </Button>
         </div>
       </details>
     </footer>
