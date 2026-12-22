@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getAvailableNightDates, getGuestHouses } from './api/mockApi';
-import type { GuestHouse } from './api/types';
+import {
+  getAvailableNightDates,
+  getGuestHouses,
+  getRooms,
+} from './api/mockApi';
+import type { GuestHouse, RoomTypeAvailability } from './api/types';
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
 import { MockApiControl } from './components/MockApiControl';
+import { RoomList } from './components/RoomList';
 
 export default function App() {
   const [nightDates, setNightDates] = useState<string[]>(() =>
@@ -14,7 +19,14 @@ export default function App() {
   const [guestHouseError, setGuestHouseError] = useState<string | null>(null);
 
   const [selectedGuestHouseId, setSelectedGuestHouseId] = useState('');
-  const [selectedDate, setSelectedDate] = useState(() => nightDates[1] ?? nightDates[0] ?? '');
+  const [selectedDate, setSelectedDate] = useState(
+    () => nightDates[1] ?? nightDates[0] ?? ''
+  );
+
+  const [rooms, setRooms] = useState<RoomTypeAvailability[]>([]);
+  const [loadingRooms, setLoadingRooms] = useState(false);
+  const [roomsError, setRoomsError] = useState<string | null>(null);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
   const loadGuestHouses = useCallback(async () => {
     setLoadingGuestHouses(true);
@@ -37,15 +49,48 @@ export default function App() {
     }
   }, []);
 
+  const loadRooms = useCallback(async (guestHouseId: string, date: string) => {
+    if (!guestHouseId || !date) {
+      setRooms([]);
+      return;
+    }
+    setLoadingRooms(true);
+    setRoomsError(null);
+    setSelectedRoomId(null);
+    try {
+      const data = await getRooms(guestHouseId, date);
+      setRooms(data);
+    } catch (error) {
+      setRooms([]);
+      setRoomsError(
+        error instanceof Error ? error.message : 'Unable to load room availability.'
+      );
+    } finally {
+      setLoadingRooms(false);
+    }
+  }, []);
+
   useEffect(() => {
     void loadGuestHouses();
   }, [loadGuestHouses]);
 
+  useEffect(() => {
+    if (selectedGuestHouseId && selectedDate) {
+      void loadRooms(selectedGuestHouseId, selectedDate);
+    }
+  }, [selectedGuestHouseId, selectedDate, loadRooms]);
+
   function handleResetData() {
     const nextDates = getAvailableNightDates();
+    const nextDate = nextDates[1] ?? nextDates[0] ?? '';
     setNightDates(nextDates);
-    setSelectedDate(nextDates[1] ?? nextDates[0] ?? '');
-    void loadGuestHouses();
+    setSelectedDate(nextDate);
+    setSelectedRoomId(null);
+    void loadGuestHouses().then(() => {
+      if (selectedGuestHouseId && nextDate) {
+        void loadRooms(selectedGuestHouseId, nextDate);
+      }
+    });
   }
 
   return (
@@ -62,6 +107,16 @@ export default function App() {
           onSelectGuestHouse={setSelectedGuestHouseId}
           onSelectDate={setSelectedDate}
           onRetryGuestHouses={() => void loadGuestHouses()}
+        />
+
+        <RoomList
+          rooms={rooms}
+          selectedRoomId={selectedRoomId}
+          loading={loadingRooms}
+          error={roomsError}
+          hasSelection={Boolean(selectedGuestHouseId && selectedDate)}
+          onSelectRoom={(room) => setSelectedRoomId(room.id)}
+          onRetry={() => void loadRooms(selectedGuestHouseId, selectedDate)}
         />
       </main>
       <MockApiControl onResetData={handleResetData} />
