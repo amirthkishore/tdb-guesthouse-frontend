@@ -96,6 +96,18 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
   if (request.idempotencyKey) {
     const existing = idempotencyStore.get(request.idempotencyKey);
     if (existing) {
+      const sameIntent =
+        existing.guestHouseId === request.guestHouseId &&
+        existing.date === request.date &&
+        existing.roomTypeId === request.roomTypeId &&
+        existing.phone === normalizedPhone &&
+        existing.rooms === request.rooms;
+      if (!sameIntent) {
+        throw new ApiError(
+          'IDEMPOTENCY_CONFLICT',
+          'This booking attempt already succeeded with different details. Please refresh availability before starting a new booking.'
+        );
+      }
       return { ...existing };
     }
   }
