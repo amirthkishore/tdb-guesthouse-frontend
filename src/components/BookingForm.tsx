@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { createBooking } from '../api/mockApi';
 import type { Booking, GuestHouse, RoomTypeAvailability } from '../api/types';
 import { formatIstDate, formatIstTime, isCheckInPassed } from '../utils/datetime';
@@ -13,6 +13,13 @@ interface BookingFormProps {
   onBookingSuccess: (booking: Booking) => void;
 }
 
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function BookingForm({
   guestHouse,
   room,
@@ -25,11 +32,19 @@ export function BookingForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Synchronous ref mutex blocks rapid double-clicks before React disables the button.
+  const isSubmittingRef = useRef(false);
+  // Reuse the same key across retries so a dropped response never creates a duplicate booking.
+  const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
+
   const checkInClosed = isCheckInPassed(room.checkInTime);
   const cannotBook = checkInClosed || room.remainingRooms <= 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmittingRef.current) {
+      return;
+    }
     setSubmitError(null);
 
     if (cannotBook) {
@@ -50,6 +65,7 @@ export function BookingForm({
       return;
     }
 
+    isSubmittingRef.current = true;
     setSubmitting(true);
     try {
       const booking = await createBooking({
@@ -59,7 +75,9 @@ export function BookingForm({
         devoteeName: devoteeName.trim(),
         phone,
         rooms: Number(roomsInput),
+        idempotencyKey: idempotencyKeyRef.current,
       });
+      idempotencyKeyRef.current = generateIdempotencyKey();
       setDevoteeName('');
       setPhone('');
       setRoomsInput('1');
@@ -70,6 +88,7 @@ export function BookingForm({
         error instanceof Error ? error.message : 'Unable to complete booking.'
       );
     } finally {
+      isSubmittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -215,9 +234,14 @@ export function BookingForm({
             <button
               type="submit"
               disabled={submitting}
+              aria-busy={submitting}
               className="inline-flex items-center justify-center rounded-lg bg-maroon-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-maroon-800 disabled:cursor-not-allowed disabled:bg-stone-400"
             >
-              {submitting ? 'Booking...' : 'Book Rooms'}
+              {submitting
+                ? 'Booking... please wait'
+                : submitError
+                  ? 'Retry Booking'
+                  : 'Book Rooms'}
             </button>
           </div>
         </form>
