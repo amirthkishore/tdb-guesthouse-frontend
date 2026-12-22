@@ -35,7 +35,9 @@ describe('P3 – Safe Submit', () => {
     const submitButton = screen.getByRole('button', { name: 'Book Rooms' });
     await user.dblClick(submitButton);
 
-    expect(await screen.findByText(/Booking Confirmed/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Booking Confirmed/i })
+    ).toBeInTheDocument();
     expect(createSpy).toHaveBeenCalledTimes(1);
     expect(within(card).getByText('6 of 10')).toBeInTheDocument();
 
@@ -70,7 +72,9 @@ describe('P3 – Safe Submit', () => {
     mockApi.configureMockApi({ failureRate: 0 });
     await user.click(screen.getByRole('button', { name: 'Retry Booking' }));
 
-    expect(await screen.findByText(/Booking Confirmed/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Booking Confirmed/i })
+    ).toBeInTheDocument();
     expect(within(card).getByText('6 of 10')).toBeInTheDocument();
   });
 
@@ -102,7 +106,9 @@ describe('P3 – Safe Submit', () => {
     // Retry must return the original booking rather than double-booking.
     await user.click(screen.getByRole('button', { name: 'Retry Booking' }));
 
-    expect(await screen.findByText(/Booking Confirmed/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Booking Confirmed/i })
+    ).toBeInTheDocument();
     expect(within(card).getByText('6 of 10')).toBeInTheDocument();
 
     const bookings = await mockApi.getBookings('9776655443');

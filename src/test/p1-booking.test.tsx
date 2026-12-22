@@ -29,7 +29,9 @@ describe('P1 – Room List and Booking Form', () => {
 
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
-    expect(await screen.findByText(/Booking Confirmed/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Booking Confirmed/i })
+    ).toBeInTheDocument();
     expect(within(cardItem!).getByText('6 of 10')).toBeInTheDocument();
   });
 
