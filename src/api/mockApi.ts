@@ -1,3 +1,4 @@
+import { appEnv } from '../config/env';
 import { isCheckInPassed } from '../utils/datetime';
 import { createSeedState } from './seed';
 import {
@@ -21,9 +22,9 @@ export function normalizePhone(raw: string): string {
 }
 
 const DEFAULT_CONFIG: MockApiConfig = {
-  minLatencyMs: 200,
-  maxLatencyMs: 1500,
-  failureRate: 0.2,
+  minLatencyMs: appEnv.mockApi.minLatencyMs,
+  maxLatencyMs: appEnv.mockApi.maxLatencyMs,
+  failureRate: appEnv.mockApi.failureRate,
   failNextBookingAfterCommit: false,
 };
 

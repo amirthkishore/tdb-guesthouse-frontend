@@ -23,8 +23,24 @@ All backend operations are served by an in-memory mock API (`src/api/`) that sim
 
 ```bash
 npm install
+copy .env.example .env   # macOS/Linux: cp .env.example .env
 npm run dev
 ```
+
+The app runs on **`http://localhost:3000`** by default (controlled via `VITE_PORT` in `.env`).
+
+### Environment Variables
+
+All variables live in `.env` (git-ignored) with defaults documented in `.env.example`:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_PORT` | `3000` | Dev and preview server port |
+| `VITE_MOCK_API_MIN_LATENCY_MS` | `200` | Minimum simulated API delay (ms) |
+| `VITE_MOCK_API_MAX_LATENCY_MS` | `1500` | Maximum simulated API delay (ms) |
+| `VITE_MOCK_API_FAILURE_RATE` | `0.2` | Simulated failure probability (`0`–`1`) |
+| `VITE_DEMO_DEVOTEE_PHONE` | `9876543210` | Seeded phone for My Bookings demo data |
+| `VITE_DEFAULT_LANGUAGE` | `en` | Initial language (`en` or `ml`) when not saved in `localStorage` |
 
 ## Scripts
 
