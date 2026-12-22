@@ -18,6 +18,12 @@ export interface RoomTypeAvailability {
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
+export type GovernmentIdType =
+  | 'aadhaar'
+  | 'voter_id'
+  | 'passport'
+  | 'driving_licence';
+
 export interface Booking {
   id: string;
   guestHouseId: string;
@@ -29,6 +35,9 @@ export interface Booking {
   devoteeName: string;
   phone: string; // Normalized 10-digit Indian mobile number
   rooms: number;
+  governmentIdType?: GovernmentIdType;
+  governmentIdMasked?: string;
+  email?: string;
   status: BookingStatus;
   createdAt: string; // ISO-8601
 }
@@ -40,6 +49,9 @@ export interface CreateBookingRequest {
   devoteeName: string;
   phone: string;
   rooms: number;
+  governmentIdType?: GovernmentIdType;
+  governmentIdNumber?: string;
+  email?: string;
   idempotencyKey?: string;
 }
 

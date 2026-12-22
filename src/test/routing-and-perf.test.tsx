@@ -37,6 +37,7 @@ describe('BrowserRouter routes, booking badge, and status filters', () => {
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
     await user.type(await screen.findByLabelText('Devotee Name'), 'Asha Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9447222333');
+    await user.type(screen.getByLabelText('Government ID Number'), '789012345678');
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     expect(

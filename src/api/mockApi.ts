@@ -1,5 +1,11 @@
 import { appEnv } from '../config/env';
 import { isCheckInPassed } from '../utils/datetime';
+import {
+  isValidEmail,
+  maskGovernmentId,
+  normalizeGovernmentId,
+  normalizePhone,
+} from '../utils/validation';
 import { createSeedState } from './seed';
 import {
   ApiError,
@@ -10,16 +16,7 @@ import {
   type RoomTypeAvailability,
 } from './types';
 
-export function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return digits.slice(2);
-  }
-  if (digits.length === 11 && digits.startsWith('0')) {
-    return digits.slice(1);
-  }
-  return digits;
-}
+export { normalizePhone };
 
 const DEFAULT_CONFIG: MockApiConfig = {
   minLatencyMs: appEnv.mockApi.minLatencyMs,
@@ -140,6 +137,18 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
   if (!Number.isInteger(request.rooms) || request.rooms < 1) {
     throw new ApiError('VALIDATION_ERROR', 'Number of rooms must be at least 1.');
   }
+  if (request.email && !isValidEmail(request.email)) {
+    throw new ApiError('VALIDATION_ERROR', 'Please enter a valid email address.');
+  }
+  if (request.governmentIdType && request.governmentIdNumber) {
+    const normalizedId = normalizeGovernmentId(
+      request.governmentIdType,
+      request.governmentIdNumber
+    );
+    if (request.governmentIdType === 'aadhaar' && normalizedId.length !== 12) {
+      throw new ApiError('VALIDATION_ERROR', 'Aadhaar number must contain 12 digits.');
+    }
+  }
 
   const room = state.rooms.find(
     (entry) =>
@@ -172,6 +181,12 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
 
   room.remainingRooms -= request.rooms;
 
+  const trimmedEmail = request.email?.trim() || undefined;
+  const maskedGovId =
+    request.governmentIdType && request.governmentIdNumber?.trim()
+      ? maskGovernmentId(request.governmentIdType, request.governmentIdNumber)
+      : undefined;
+
   const booking: Booking = {
     id: `TDB-${bookingSequence++}`,
     guestHouseId: guestHouse.id,
@@ -183,6 +198,9 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
     devoteeName: trimmedName,
     phone: normalizedPhone,
     rooms: request.rooms,
+    governmentIdType: maskedGovId ? request.governmentIdType : undefined,
+    governmentIdMasked: maskedGovId,
+    email: trimmedEmail,
     status: 'confirmed',
     createdAt: new Date().toISOString(),
   };

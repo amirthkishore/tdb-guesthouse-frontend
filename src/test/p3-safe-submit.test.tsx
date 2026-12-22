@@ -31,6 +31,7 @@ describe('P3 – Safe Submit', () => {
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
+    await user.type(screen.getByLabelText('Government ID Number'), '123456789012');
 
     const submitButton = screen.getByRole('button', { name: 'Book Rooms' });
     await user.dblClick(submitButton);
@@ -55,11 +56,13 @@ describe('P3 – Safe Submit', () => {
     const nameInput = await screen.findByLabelText('Devotee Name');
     const phoneInput = screen.getByLabelText('Phone Number');
     const roomsInput = screen.getByLabelText('Number of Rooms');
+    const govIdInput = screen.getByLabelText('Government ID Number');
 
     await user.type(nameInput, 'Vishnu Das');
     await user.type(phoneInput, '9887766554');
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
+    await user.type(govIdInput, '234567890123');
 
     act(() => {
       mockApi.configureMockApi({ failureRate: 1 });
@@ -94,6 +97,7 @@ describe('P3 – Safe Submit', () => {
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
+    await user.type(screen.getByLabelText('Government ID Number'), '345678901234');
 
     act(() => {
       mockApi.configureMockApi({ failNextBookingAfterCommit: true });
