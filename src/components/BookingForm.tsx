@@ -121,7 +121,7 @@ export function BookingForm({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-sandal-200 bg-sandal-50 px-4 py-3 text-sm text-stone-800">
+      <div className="rounded-xl border border-surface-200 bg-brand-50/70 px-4 py-3 text-sm text-slate-800">
         <p className="font-semibold text-stone-900">
           {guestHouse.name} — {room.roomType}
         </p>
@@ -197,7 +197,7 @@ export function BookingForm({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-3 border-t border-sandal-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-surface-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm tabular-nums text-stone-700">
               {t.estimatedTotal}:{' '}
               <strong className="text-base font-bold text-stone-900">

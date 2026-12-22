@@ -61,7 +61,7 @@ export function FilterBar({
   return (
     <section
       aria-label={t.filterSectionLabel}
-      className="rounded-2xl border border-sandal-200 bg-white p-4 shadow-sm sm:p-5"
+      className="rounded-2xl border border-surface-200 bg-white p-4 shadow-sm sm:p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -97,7 +97,7 @@ export function FilterBar({
             htmlFor="night-date-select"
             className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-stone-800"
           >
-            <CalendarIcon className="h-4 w-4 text-maroon-700" />
+            <CalendarIcon className="h-4 w-4 text-brand-700" />
             <span>{t.nightLabel}</span>
           </label>
           <select
@@ -118,7 +118,7 @@ export function FilterBar({
       </div>
 
       {selectedGuestHouseId && selectedDate ? (
-        <div className="mt-4 flex flex-col gap-2 border-t border-sandal-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-2 border-t border-surface-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-stone-600">{t.shareLinkHint}</p>
           <Button variant="secondary" size="sm" onClick={() => void handleCopyLink()}>
             <LinkIcon />

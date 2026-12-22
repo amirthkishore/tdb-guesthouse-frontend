@@ -37,13 +37,13 @@ export function FormField({
         aria-describedby={describedBy}
         className={`min-h-[44px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-stone-900 shadow-sm transition-colors placeholder:text-stone-400 ${
           error
-            ? 'border-maroon-600 focus-visible:outline-maroon-700'
+            ? 'border-red-600 focus-visible:outline-red-700'
             : 'border-stone-300 hover:border-stone-400'
         } ${className}`}
         {...inputProps}
       />
       {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-maroon-800">
+        <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-red-800">
           {error}
         </p>
       ) : hint ? (

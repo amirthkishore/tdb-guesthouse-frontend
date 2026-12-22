@@ -117,9 +117,9 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-sandal-200 bg-white shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-surface-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-sandal-200 bg-white px-5 py-4 sm:px-6">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-surface-200 bg-white px-5 py-4 sm:px-6">
           <h2 id={titleId} className="text-lg font-bold text-stone-900">
             {title}
           </h2>
@@ -128,7 +128,7 @@ export function Modal({
             disabled={closeDisabled}
             aria-label={closeLabel}
             onClick={dismiss}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-700 transition-colors hover:bg-sandal-100 hover:text-maroon-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-surface-100 hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CloseIcon />
           </button>

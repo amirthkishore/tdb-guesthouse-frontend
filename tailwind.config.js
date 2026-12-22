@@ -4,19 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        maroon: {
-          50: '#FDF4F3',
-          100: '#FBE5E2',
-          200: '#F5C6BF',
-          600: '#8F241F',
-          700: '#721C18',
-          800: '#581512',
-          900: '#42100E',
+        brand: {
+          50: '#F0F4FD',
+          100: '#E0E8FA',
+          200: '#C2D2F5',
+          600: '#294EB8',
+          700: '#1E3E99',
+          800: '#17307A',
+          900: '#112257',
         },
-        sandal: {
-          50: '#FAF8F5',
-          100: '#F3EFE8',
-          200: '#E5DDD0',
+        surface: {
+          50: '#F5F7FB',
+          100: '#EBF0F7',
+          200: '#D6DEEC',
         },
       },
       fontFamily: {

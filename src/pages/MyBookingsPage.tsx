@@ -201,7 +201,7 @@ export default function MyBookingsPage({ onBookingCancelled }: MyBookingsPagePro
 
   return (
     <section aria-labelledby="my-bookings-heading" className="space-y-5">
-      <div className="rounded-2xl border border-sandal-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-surface-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 id="my-bookings-heading" className="text-lg font-bold text-stone-900">
@@ -211,7 +211,7 @@ export default function MyBookingsPage({ onBookingCancelled }: MyBookingsPagePro
           </div>
           <Link
             to="/"
-            className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 transition-colors hover:bg-sandal-100"
+            className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-surface-100"
           >
             {t.btnBookAnotherRoom}
           </Link>
@@ -264,7 +264,7 @@ export default function MyBookingsPage({ onBookingCancelled }: MyBookingsPagePro
       {loading ? (
         <div
           aria-busy="true"
-          className="rounded-2xl border border-sandal-200 bg-white p-6 text-center text-sm font-medium text-stone-700 shadow-sm"
+          className="rounded-2xl border border-surface-200 bg-white p-6 text-center text-sm font-medium text-slate-700 shadow-sm"
         >
           {t.loadingBookings}
         </div>
@@ -286,7 +286,7 @@ export default function MyBookingsPage({ onBookingCancelled }: MyBookingsPagePro
           </div>
           <Link
             to="/"
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-maroon-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-maroon-800"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
           >
             {t.btnBookAnotherRoom}
           </Link>
@@ -312,8 +312,8 @@ export default function MyBookingsPage({ onBookingCancelled }: MyBookingsPagePro
                 onClick={() => setStatusFilter(value)}
                 className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                   statusFilter === value
-                    ? 'bg-maroon-700 text-white shadow-sm'
-                    : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
+                    ? 'bg-brand-700 text-white shadow-sm'
+                    : 'border border-surface-200 bg-white text-slate-800 hover:bg-surface-100'
                 }`}
               >
                 {label}

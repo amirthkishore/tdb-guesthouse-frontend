@@ -43,7 +43,7 @@ export const BookingCard = memo(function BookingCard({
           onCancelConfirm();
         }
       }}
-      className="rounded-2xl border border-sandal-200 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-surface-200 bg-white p-5 shadow-sm"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
@@ -51,7 +51,7 @@ export const BookingCard = memo(function BookingCard({
             <h3 className="text-base font-bold text-stone-900">
               {booking.guestHouseName}
             </h3>
-            <span className="rounded bg-sandal-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-stone-700">
+            <span className="rounded bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
               {booking.id}
             </span>
             <StatusBadge tone={isCancelled ? 'neutral' : 'success'}>

@@ -21,7 +21,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
   return (
     <ol
       aria-label={t.bookingStepsLabel}
-      className="flex flex-wrap items-center gap-2 rounded-2xl border border-sandal-200 bg-white/90 px-4 py-3 text-xs shadow-sm sm:gap-4 sm:text-sm"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-surface-200 bg-white/95 px-4 py-3 text-xs shadow-sm sm:gap-4 sm:text-sm"
     >
       {steps.map((step, index) => {
         const isDone = currentStep > step.number;
@@ -34,8 +34,8 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                 isDone
                   ? 'bg-emerald-700 text-white'
                   : isActive
-                    ? 'bg-maroon-700 text-white'
-                    : 'bg-sandal-200 text-stone-700'
+                    ? 'bg-brand-700 text-white'
+                    : 'bg-surface-200 text-slate-700'
               }`}
             >
               {isDone ? <CheckCircleIcon className="h-4 w-4" /> : step.number}
@@ -44,7 +44,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
               aria-current={isActive ? 'step' : undefined}
               className={
                 isActive
-                  ? 'font-bold text-maroon-900'
+                  ? 'font-bold text-brand-900'
                   : isDone
                     ? 'font-semibold text-emerald-900'
                     : 'font-medium text-stone-600'

@@ -38,7 +38,7 @@ export function RoomList({
           {t.roomListHeading}
         </h2>
         {!loading && !error && rooms.length > 0 ? (
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-sandal-200/70 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-surface-200/80 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
             {t.roomTypesCount(rooms.length)}
           </span>
         ) : null}
@@ -51,15 +51,15 @@ export function RoomList({
             <div
               key={idx}
               aria-hidden="true"
-              className="animate-pulse rounded-2xl border border-sandal-200 bg-white p-5 motion-reduce:animate-none"
+              className="animate-pulse rounded-2xl border border-surface-200 bg-white p-5 motion-reduce:animate-none"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-2">
-                  <div className="h-5 w-44 rounded bg-sandal-200" />
-                  <div className="h-4 w-72 max-w-full rounded bg-sandal-100" />
-                  <div className="h-1.5 w-48 rounded-full bg-sandal-100" />
+                  <div className="h-5 w-44 rounded bg-surface-200" />
+                  <div className="h-4 w-72 max-w-full rounded bg-surface-100" />
+                  <div className="h-1.5 w-48 rounded-full bg-surface-100" />
                 </div>
-                <div className="h-11 w-32 rounded-lg bg-sandal-200" />
+                <div className="h-11 w-32 rounded-lg bg-surface-200" />
               </div>
             </div>
           ))}
