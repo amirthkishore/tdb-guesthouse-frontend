@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { configureMockApi, getAvailableNightDates, resetMockApi } from '../api/mockApi';
@@ -97,7 +97,9 @@ describe('P1 – Room List and Booking Form', () => {
     const retryButton = await screen.findByRole('button', { name: 'Retry' });
     expect(retryButton).toBeInTheDocument();
 
-    configureMockApi({ minLatencyMs: 0, maxLatencyMs: 0, failureRate: 0 });
+    act(() => {
+      configureMockApi({ minLatencyMs: 0, maxLatencyMs: 0, failureRate: 0 });
+    });
     await user.click(retryButton);
 
     expect(await screen.findByText('Non-AC Double')).toBeInTheDocument();

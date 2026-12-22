@@ -31,12 +31,12 @@ export function RoomList({
 
   return (
     <section aria-labelledby="room-list-heading" className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 id="room-list-heading" className="text-lg font-bold text-stone-900">
           {t.roomListHeading}
         </h2>
         {!loading && !error && rooms.length > 0 ? (
-          <span className="rounded-full bg-sandal-200/70 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-sandal-200/70 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
             {t.roomTypesCount(rooms.length)}
           </span>
         ) : null}

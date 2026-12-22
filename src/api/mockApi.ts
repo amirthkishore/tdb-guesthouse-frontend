@@ -32,6 +32,22 @@ let config: MockApiConfig = { ...DEFAULT_CONFIG };
 let state = createSeedState();
 let bookingSequence = 1003;
 const idempotencyStore = new Map<string, Booking>();
+const configListeners = new Set<(next: MockApiConfig) => void>();
+
+function notifyConfigListeners(): void {
+  const snapshot = { ...config };
+  configListeners.forEach((listener) => listener(snapshot));
+}
+
+/** Subscribes UI controls (such as MockApiControl) to runtime config changes. */
+export function subscribeMockApiConfig(
+  listener: (next: MockApiConfig) => void
+): () => void {
+  configListeners.add(listener);
+  return () => {
+    configListeners.delete(listener);
+  };
+}
 
 function wait(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve();
@@ -60,6 +76,7 @@ export function getMockApiConfig(): MockApiConfig {
 
 export function configureMockApi(partial: Partial<MockApiConfig>): void {
   config = { ...config, ...partial };
+  notifyConfigListeners();
 }
 
 export function resetMockApi(now: Date = new Date()): void {
@@ -67,6 +84,7 @@ export function resetMockApi(now: Date = new Date()): void {
   bookingSequence = 1003;
   idempotencyStore.clear();
   config = { ...DEFAULT_CONFIG };
+  notifyConfigListeners();
 }
 
 export function getAvailableNightDates(): string[] {
@@ -176,6 +194,7 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
 
   if (config.failNextBookingAfterCommit) {
     config.failNextBookingAfterCommit = false;
+    notifyConfigListeners();
     throw new ApiError(
       'NETWORK_ERROR',
       'Connection dropped while waiting for confirmation. Retry safely — your booking will not be duplicated.'

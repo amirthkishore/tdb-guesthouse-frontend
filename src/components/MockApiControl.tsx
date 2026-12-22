@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   configureMockApi,
   getMockApiConfig,
   resetMockApi,
+  subscribeMockApiConfig,
 } from '../api/mockApi';
 import { DEMO_DEVOTEE_PHONE } from '../api/seed';
 import { useI18n } from '../i18n/I18nContext';
@@ -21,6 +22,14 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
   const [failAfterCommit, setFailAfterCommit] = useState(() =>
     getMockApiConfig().failNextBookingAfterCommit
   );
+
+  // Stay synced when one-shot flags (like failNextBookingAfterCommit) auto-clear in mockApi.
+  useEffect(() => {
+    return subscribeMockApiConfig((next) => {
+      setFailurePercent(Math.round(next.failureRate * 100));
+      setFailAfterCommit(next.failNextBookingAfterCommit);
+    });
+  }, []);
 
   function handleFailureRateChange(value: number) {
     setFailurePercent(value);
