@@ -74,6 +74,14 @@ export function BookingForm({
     }
   }
 
+  const parsedRooms = Number(roomsInput);
+  const validEstimateCount =
+    roomsInput.trim() !== '' &&
+    Number.isInteger(parsedRooms) &&
+    parsedRooms >= 1
+      ? parsedRooms
+      : null;
+
   return (
     <section
       aria-labelledby="booking-form-heading"
@@ -199,11 +207,9 @@ export function BookingForm({
             <p className="text-xs text-stone-600">
               Estimated total:{' '}
               <strong className="text-stone-900">
-                ₹
-                {(
-                  Math.max(0, Number.isFinite(Number(roomsInput)) ? Number(roomsInput) : 0) *
-                  room.pricePerNightInr
-                ).toLocaleString('en-IN')}
+                {validEstimateCount !== null
+                  ? `₹${(validEstimateCount * room.pricePerNightInr).toLocaleString('en-IN')}`
+                  : '—'}
               </strong>
             </p>
             <button

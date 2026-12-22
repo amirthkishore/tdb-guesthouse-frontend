@@ -30,6 +30,7 @@ export default function App() {
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [lastBooking, setLastBooking] = useState<Booking | null>(null);
+  const [resetVersion, setResetVersion] = useState(0);
 
   const loadGuestHouses = useCallback(async () => {
     setLoadingGuestHouses(true);
@@ -81,7 +82,7 @@ export default function App() {
     if (selectedGuestHouseId && selectedDate) {
       void loadRooms(selectedGuestHouseId, selectedDate);
     }
-  }, [selectedGuestHouseId, selectedDate, loadRooms]);
+  }, [selectedGuestHouseId, selectedDate, resetVersion, loadRooms]);
 
   function handleBookingSuccess(booking: Booking) {
     setLastBooking(booking);
@@ -104,11 +105,8 @@ export default function App() {
     setSelectedDate(nextDate);
     setSelectedRoomId(null);
     setLastBooking(null);
-    void loadGuestHouses().then(() => {
-      if (selectedGuestHouseId && nextDate) {
-        void loadRooms(selectedGuestHouseId, nextDate);
-      }
-    });
+    setResetVersion((version) => version + 1);
+    void loadGuestHouses();
   }
 
   const selectedGuestHouse =
