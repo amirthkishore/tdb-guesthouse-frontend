@@ -29,6 +29,7 @@ export function MyBookings({ onBookingCancelled }: MyBookingsProps) {
   const [cancelErrors, setCancelErrors] = useState<Record<string, string>>({});
 
   const pendingCancelRef = useRef<Set<string>>(new Set());
+  const lookupRequestIdRef = useRef(0);
 
   async function fetchBookingsForPhone(rawPhone: string) {
     const normalized = normalizePhone(rawPhone);
@@ -37,6 +38,7 @@ export function MyBookings({ onBookingCancelled }: MyBookingsProps) {
       return;
     }
 
+    const requestId = ++lookupRequestIdRef.current;
     setPhoneError(null);
     setLookupError(null);
     setConfirmingId(null);
@@ -46,14 +48,22 @@ export function MyBookings({ onBookingCancelled }: MyBookingsProps) {
 
     try {
       const results = await getBookings(normalized);
+      if (requestId !== lookupRequestIdRef.current) {
+        return;
+      }
       setBookings(results);
     } catch (error) {
+      if (requestId !== lookupRequestIdRef.current) {
+        return;
+      }
       setBookings([]);
       setLookupError(
         error instanceof Error ? error.message : 'Unable to load bookings.'
       );
     } finally {
-      setLoading(false);
+      if (requestId === lookupRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   }
 
