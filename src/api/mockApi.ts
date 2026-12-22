@@ -24,11 +24,13 @@ const DEFAULT_CONFIG: MockApiConfig = {
   minLatencyMs: 200,
   maxLatencyMs: 1500,
   failureRate: 0.2,
+  failNextBookingAfterCommit: false,
 };
 
 let config: MockApiConfig = { ...DEFAULT_CONFIG };
 let state = createSeedState();
 let bookingSequence = 1003;
+const idempotencyStore = new Map<string, Booking>();
 
 function wait(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve();
@@ -62,6 +64,7 @@ export function configureMockApi(partial: Partial<MockApiConfig>): void {
 export function resetMockApi(now: Date = new Date()): void {
   state = createSeedState(now);
   bookingSequence = 1003;
+  idempotencyStore.clear();
   config = { ...DEFAULT_CONFIG };
 }
 
@@ -89,6 +92,25 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
 
   const trimmedName = request.devoteeName.trim();
   const normalizedPhone = normalizePhone(request.phone);
+
+  if (request.idempotencyKey) {
+    const existing = idempotencyStore.get(request.idempotencyKey);
+    if (existing) {
+      const sameIntent =
+        existing.guestHouseId === request.guestHouseId &&
+        existing.date === request.date &&
+        existing.roomTypeId === request.roomTypeId &&
+        existing.phone === normalizedPhone &&
+        existing.rooms === request.rooms;
+      if (!sameIntent) {
+        throw new ApiError(
+          'IDEMPOTENCY_CONFLICT',
+          'This booking attempt already succeeded with different details. Please refresh availability before starting a new booking.'
+        );
+      }
+      return { ...existing };
+    }
+  }
 
   if (trimmedName.length < 2) {
     throw new ApiError('VALIDATION_ERROR', 'Please enter a valid devotee name.');
@@ -147,6 +169,18 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
   };
 
   state.bookings.unshift(booking);
+  if (request.idempotencyKey) {
+    idempotencyStore.set(request.idempotencyKey, booking);
+  }
+
+  if (config.failNextBookingAfterCommit) {
+    config.failNextBookingAfterCommit = false;
+    throw new ApiError(
+      'NETWORK_ERROR',
+      'Connection dropped while waiting for confirmation. Retry safely — your booking will not be duplicated.'
+    );
+  }
+
   return { ...booking };
 }
 

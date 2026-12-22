@@ -13,15 +13,25 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
   const [failurePercent, setFailurePercent] = useState(() =>
     Math.round(getMockApiConfig().failureRate * 100)
   );
+  const [failAfterCommit, setFailAfterCommit] = useState(() =>
+    getMockApiConfig().failNextBookingAfterCommit
+  );
 
   function handleFailureRateChange(value: number) {
     setFailurePercent(value);
     configureMockApi({ failureRate: value / 100 });
   }
 
+  function handleFailAfterCommitChange(checked: boolean) {
+    setFailAfterCommit(checked);
+    configureMockApi({ failNextBookingAfterCommit: checked });
+  }
+
   function handleReset() {
     resetMockApi();
-    setFailurePercent(Math.round(getMockApiConfig().failureRate * 100));
+    const nextConfig = getMockApiConfig();
+    setFailurePercent(Math.round(nextConfig.failureRate * 100));
+    setFailAfterCommit(nextConfig.failNextBookingAfterCommit);
     onResetData();
   }
 
@@ -45,6 +55,15 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
               onChange={(event) => handleFailureRateChange(Number(event.target.value))}
               className="accent-maroon-700"
             />
+          </label>
+          <label className="flex items-center gap-2 text-xs font-medium text-stone-800">
+            <input
+              type="checkbox"
+              checked={failAfterCommit}
+              onChange={(event) => handleFailAfterCommitChange(event.target.checked)}
+              className="h-4 w-4 accent-maroon-700"
+            />
+            Drop next booking response after commit
           </label>
           <p className="text-xs text-stone-600">
             Latency: 200–1500 ms (in-memory store). Sample phone for My Bookings: 9876543210.

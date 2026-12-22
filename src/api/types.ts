@@ -40,6 +40,7 @@ export interface CreateBookingRequest {
   devoteeName: string;
   phone: string;
   rooms: number;
+  idempotencyKey?: string;
 }
 
 export type ApiErrorCode =
@@ -48,7 +49,8 @@ export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'CHECK_IN_PASSED'
   | 'INSUFFICIENT_ROOMS'
-  | 'ALREADY_CANCELLED';
+  | 'ALREADY_CANCELLED'
+  | 'IDEMPOTENCY_CONFLICT';
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
@@ -64,4 +66,5 @@ export interface MockApiConfig {
   minLatencyMs: number;
   maxLatencyMs: number;
   failureRate: number; // 0 to 1
+  failNextBookingAfterCommit: boolean;
 }
