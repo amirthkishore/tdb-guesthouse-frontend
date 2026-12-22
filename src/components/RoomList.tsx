@@ -10,6 +10,7 @@ interface RoomListProps {
   error: string | null;
   hasSelection: boolean;
   onSelectRoom: (room: RoomTypeAvailability) => void;
+  onRoomIntent?: () => void;
   onRetry: () => void;
 }
 
@@ -21,6 +22,7 @@ export function RoomList({
   error,
   hasSelection,
   onSelectRoom,
+  onRoomIntent,
   onRetry,
 }: RoomListProps) {
   const { t } = useI18n();
@@ -77,6 +79,7 @@ export function RoomList({
               room={room}
               isSelected={room.id === selectedRoomId}
               onSelect={onSelectRoom}
+              onIntent={onRoomIntent}
             />
           ))}
         </ul>

@@ -20,6 +20,15 @@ export default defineConfig(({ mode }) => {
       port,
       strictPort: true,
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       globals: true,

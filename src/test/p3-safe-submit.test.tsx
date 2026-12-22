@@ -26,7 +26,7 @@ describe('P3 – Safe Submit', () => {
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Ananya Pillai');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Ananya Pillai');
     await user.type(screen.getByLabelText('Phone Number'), '9998887776');
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
@@ -52,7 +52,7 @@ describe('P3 – Safe Submit', () => {
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
 
-    const nameInput = screen.getByLabelText('Devotee Name');
+    const nameInput = await screen.findByLabelText('Devotee Name');
     const phoneInput = screen.getByLabelText('Phone Number');
     const roomsInput = screen.getByLabelText('Number of Rooms');
 
@@ -89,7 +89,7 @@ describe('P3 – Safe Submit', () => {
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Devika Nair');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Devika Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9776655443');
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);

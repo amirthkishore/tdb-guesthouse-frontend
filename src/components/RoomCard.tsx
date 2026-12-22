@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { RoomTypeAvailability } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
 import { formatIstTime, isCheckInPassed } from '../utils/datetime';
@@ -9,10 +10,16 @@ interface RoomCardProps {
   room: RoomTypeAvailability;
   isSelected: boolean;
   onSelect: (room: RoomTypeAvailability) => void;
+  onIntent?: () => void;
 }
 
 /** Displays a single room type with clear status, availability bar, and action button. */
-export function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
+export const RoomCard = memo(function RoomCard({
+  room,
+  isSelected,
+  onSelect,
+  onIntent,
+}: RoomCardProps) {
   const { t, dateLocale } = useI18n();
 
   const checkInClosed = isCheckInPassed(room.checkInTime);
@@ -99,6 +106,8 @@ export function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
         <Button
           disabled={disabled}
           aria-pressed={isSelected && !disabled}
+          onMouseEnter={disabled ? undefined : onIntent}
+          onFocus={disabled ? undefined : onIntent}
           onClick={() => onSelect(room)}
           className={isSelected && !disabled ? 'bg-maroon-800' : ''}
         >
@@ -113,4 +122,4 @@ export function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
       </div>
     </li>
   );
-}
+});

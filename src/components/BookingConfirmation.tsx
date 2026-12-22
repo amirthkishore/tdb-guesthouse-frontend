@@ -1,4 +1,5 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Booking } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
 import { formatIstDate, formatIstTime } from '../utils/datetime';
@@ -7,16 +8,26 @@ import { CheckCircleIcon } from './ui/Icons';
 
 interface BookingConfirmationProps {
   booking: Booking;
-  onViewMyBookings: (phone: string) => void;
 }
 
 /**
- * Confirmation banner that receives keyboard focus after a booking succeeds
- * and lets the devotee jump directly to My Bookings for that phone number.
+ * Confirmation banner that receives keyboard focus after a booking succeeds,
+ * offers 1-click ID copy, and links directly to `/my-bookings?phone=...`.
  */
 export const BookingConfirmation = forwardRef<HTMLElement, BookingConfirmationProps>(
-  function BookingConfirmation({ booking, onViewMyBookings }, ref) {
+  function BookingConfirmation({ booking }, ref) {
     const { t, dateLocale } = useI18n();
+    const [copied, setCopied] = useState(false);
+
+    async function handleCopyId() {
+      try {
+        await navigator.clipboard.writeText(booking.id);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setCopied(false);
+      }
+    }
 
     return (
       <section
@@ -44,13 +55,21 @@ export const BookingConfirmation = forwardRef<HTMLElement, BookingConfirmationPr
             </div>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onViewMyBookings(booking.phone)}
-          >
-            {t.btnViewInMyBookings}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleCopyId()}
+            >
+              {copied ? t.bookingIdCopied : t.btnCopyBookingId}
+            </Button>
+            <Link
+              to={`/my-bookings?phone=${encodeURIComponent(booking.phone)}`}
+              className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-900"
+            >
+              {t.btnViewInMyBookings}
+            </Link>
+          </div>
         </div>
       </section>
     );
