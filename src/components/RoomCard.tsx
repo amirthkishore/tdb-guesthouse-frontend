@@ -35,10 +35,10 @@ export const RoomCard = memo(function RoomCard({
     <li
       className={`rounded-2xl border p-4 shadow-sm transition-colors sm:p-5 ${
         isSelected && !disabled
-          ? 'border-maroon-700 bg-maroon-50/40 ring-1 ring-maroon-700'
+          ? 'border-brand-700 bg-brand-50/50 ring-1 ring-brand-700'
           : disabled
-            ? 'border-sandal-200 bg-stone-50/70'
-            : 'border-sandal-200 bg-white hover:border-maroon-200'
+            ? 'border-surface-200 bg-slate-50/80'
+            : 'border-surface-200 bg-white hover:border-brand-200'
       }`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -82,7 +82,7 @@ export const RoomCard = memo(function RoomCard({
 
           <div
             aria-hidden="true"
-            className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-sandal-200"
+            className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-surface-200"
           >
             <div
               className={`h-full rounded-full transition-all ${
@@ -99,7 +99,7 @@ export const RoomCard = memo(function RoomCard({
           {checkInClosed ? (
             <p className="text-xs text-stone-600">{t.reasonCheckInPassed}</p>
           ) : soldOut ? (
-            <p className="text-xs text-maroon-800">{t.reasonFullyBooked}</p>
+            <p className="text-xs font-medium text-red-800">{t.reasonFullyBooked}</p>
           ) : null}
         </div>
 
@@ -109,7 +109,7 @@ export const RoomCard = memo(function RoomCard({
           onMouseEnter={disabled ? undefined : onIntent}
           onFocus={disabled ? undefined : onIntent}
           onClick={() => onSelect(room)}
-          className={isSelected && !disabled ? 'bg-maroon-800' : ''}
+          className={isSelected && !disabled ? 'bg-brand-800' : ''}
         >
           {disabled
             ? checkInClosed

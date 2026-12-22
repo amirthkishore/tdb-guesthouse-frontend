@@ -101,15 +101,15 @@ function AppShell() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
       isActive
-        ? 'bg-maroon-700 text-white shadow-sm'
-        : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
+        ? 'bg-brand-700 text-white shadow-sm'
+        : 'border border-surface-200 bg-white text-slate-800 hover:bg-surface-100'
     }`;
 
   return (
-    <div className="min-h-screen bg-sandal-50">
+    <div className="min-h-screen bg-surface-50">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-maroon-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         {t.skipToContent}
       </a>
@@ -135,7 +135,7 @@ function AppShell() {
       >
         <nav
           aria-label={t.primaryNavLabel}
-          className="flex flex-wrap gap-2 border-b border-sandal-200 pb-3"
+          className="flex flex-wrap gap-2 border-b border-surface-200 pb-3"
         >
           <NavLink to="/" end className={navLinkClass}>
             {t.navRoomAvailability}
@@ -143,7 +143,7 @@ function AppShell() {
           <NavLink to="/my-bookings" className={navLinkClass}>
             <span>{t.navMyBookings}</span>
             {sessionBookingIds.size > 0 ? (
-              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-bold tabular-nums text-maroon-900">
+              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-bold tabular-nums text-brand-900">
                 {sessionBookingIds.size}
               </span>
             ) : null}

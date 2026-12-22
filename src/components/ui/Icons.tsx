@@ -2,26 +2,6 @@ interface IconProps {
   className?: string;
 }
 
-export function TempleLampIcon({ className = 'h-6 w-6' }: IconProps) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3c1.6 2 2.5 3.6 2.5 5a2.5 2.5 0 0 1-5 0c0-1.4.9-3 2.5-5Z" />
-      <path d="M4 13h16l-2 4H6l-2-4Z" />
-      <path d="M9 17v3h6v-3" />
-      <path d="M7 20h10" />
-    </svg>
-  );
-}
-
 export function ClockIcon({ className = 'h-4 w-4' }: IconProps) {
   return (
     <svg

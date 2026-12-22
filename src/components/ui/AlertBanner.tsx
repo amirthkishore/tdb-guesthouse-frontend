@@ -21,17 +21,17 @@ export function AlertBanner({
   return (
     <div
       role="alert"
-      className={`rounded-xl border border-maroon-200 bg-maroon-50 ${
+      className={`rounded-xl border border-red-200 bg-red-50 ${
         compact ? 'px-3 py-2.5' : 'p-4'
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p
-          className={`flex items-start gap-2 font-medium text-maroon-900 ${
+          className={`flex items-start gap-2 font-medium text-red-900 ${
             compact ? 'text-xs' : 'text-sm'
           }`}
         >
-          <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-maroon-700" />
+          <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
           <span>{message}</span>
         </p>
         {actionLabel && onAction ? (

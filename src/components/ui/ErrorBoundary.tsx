@@ -29,9 +29,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div
           role="alert"
-          className="mx-auto my-12 max-w-lg rounded-2xl border border-maroon-200 bg-white p-6 text-center shadow-sm"
+          className="mx-auto my-12 max-w-lg rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm"
         >
-          <h2 className="text-lg font-bold text-maroon-900">
+          <h2 className="text-lg font-bold text-red-900">
             Something went wrong
           </h2>
           <p className="mt-2 text-sm text-stone-700">
