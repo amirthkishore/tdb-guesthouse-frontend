@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { appEnv } from '../config/env';
 import { en, type TranslationDict } from './en';
 import { ml } from './ml';
 
@@ -16,10 +17,11 @@ const STORAGE_KEY = 'tdb-guesthouse-lang';
 function readStoredLanguage(): Language {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved === 'ml' ? 'ml' : 'en';
+    if (saved === 'en' || saved === 'ml') return saved;
   } catch {
-    return 'en';
+    // Ignore storage access errors in private browsing.
   }
+  return appEnv.defaultLanguage;
 }
 
 interface I18nContextValue {

@@ -1,3 +1,4 @@
+import { appEnv } from '../config/env';
 import {
   buildIstDateTimeIso,
   getIstTimeHHMM,
@@ -5,7 +6,7 @@ import {
 } from '../utils/datetime';
 import type { Booking, GuestHouse, RoomTypeAvailability } from './types';
 
-export const DEMO_DEVOTEE_PHONE = '9876543210';
+export const DEMO_DEVOTEE_PHONE = appEnv.demoDevoteePhone;
 
 export const SEED_GUEST_HOUSES: GuestHouse[] = [
   {
