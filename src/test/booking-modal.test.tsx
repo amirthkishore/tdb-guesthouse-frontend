@@ -19,9 +19,11 @@ describe('Booking popup modal', () => {
 
     await user.click(selectButton);
 
-    const dialog = screen.getByRole('dialog', { name: 'Book Selected Room' });
+    const dialog = await screen.findByRole('dialog', { name: 'Book Selected Room' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(screen.getByLabelText('Devotee Name')).toHaveFocus();
+    await waitFor(() => {
+      expect(screen.getByLabelText('Devotee Name')).toHaveFocus();
+    });
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -34,7 +36,7 @@ describe('Booking popup modal', () => {
 
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Close booking dialog' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -47,7 +49,7 @@ describe('Booking popup modal', () => {
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Karthik Nair');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Karthik Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9447112233');
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 

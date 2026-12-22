@@ -58,7 +58,7 @@ describe('P5 – Accessibility and Malayalam', () => {
 
     const card = (await screen.findByText('Non-AC Double')).closest('li')!;
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
-    await user.type(screen.getByLabelText('Devotee Name'), 'Suresh Kumar');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Suresh Kumar');
     await user.type(screen.getByLabelText('Phone Number'), '9447000111');
 
     act(() => {
@@ -114,7 +114,7 @@ describe('P5 – Accessibility and Malayalam', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'My Bookings' }));
-    expect(screen.getByLabelText('Mobile Number')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'My Bookings' }));
+    expect(await screen.findByLabelText('Mobile Number')).toBeInTheDocument();
   });
 });

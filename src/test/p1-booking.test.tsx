@@ -21,7 +21,7 @@ describe('P1 – Room List and Booking Form', () => {
 
     await user.click(within(cardItem!).getByRole('button', { name: 'Select Room' }));
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Meera Krishnan');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Meera Krishnan');
     await user.type(screen.getByLabelText('Phone Number'), '9876501234');
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
@@ -43,7 +43,7 @@ describe('P1 – Room List and Booking Form', () => {
     const cardItem = nonAcCard.closest('li')!;
     await user.click(within(cardItem).getByRole('button', { name: 'Select Room' }));
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Rahul Menon');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Rahul Menon');
     await user.type(screen.getByLabelText('Phone Number'), '9123456789');
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);

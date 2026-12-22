@@ -15,9 +15,12 @@ All backend operations are served by an in-memory mock API (`src/api/`) that sim
 ## Tech Stack
 
 - React 18 + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)
-- Vite 5 + Tailwind CSS 3
+- React Router (`BrowserRouter`, `/`, `/my-bookings?phone=...`)
+- Vite 5 (vendor chunking + `React.lazy` code splitting) + Tailwind CSS 3
 - Vitest + React Testing Library + `@testing-library/user-event`
-- Native History API (`useUrlFilters`) and lightweight typed i18n context (`src/i18n/`)
+- Lightweight typed EN/ML i18n context (`src/i18n/`)
+
+> Note: When deploying the production bundle to static hosting, configure a fallback rewrite from `/*` to `/index.html` so refreshing `/my-bookings` works directly.
 
 ## Getting Started
 

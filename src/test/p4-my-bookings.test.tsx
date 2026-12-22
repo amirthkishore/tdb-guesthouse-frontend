@@ -28,8 +28,8 @@ describe('P4 – My Bookings and Cancellation', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'My Bookings' }));
-    await user.type(screen.getByLabelText('Mobile Number'), DEMO_DEVOTEE_PHONE);
+    await user.click(screen.getByRole('link', { name: 'My Bookings' }));
+    await user.type(await screen.findByLabelText('Mobile Number'), DEMO_DEVOTEE_PHONE);
     await user.click(screen.getByRole('button', { name: 'View Bookings' }));
 
     const pastCard = (await screen.findByText('TDB-1002')).closest('li')!;
@@ -51,8 +51,8 @@ describe('P4 – My Bookings and Cancellation', () => {
 
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'My Bookings' }));
-    await user.type(screen.getByLabelText('Mobile Number'), DEMO_DEVOTEE_PHONE);
+    await user.click(screen.getByRole('link', { name: 'My Bookings' }));
+    await user.type(await screen.findByLabelText('Mobile Number'), DEMO_DEVOTEE_PHONE);
     await user.click(screen.getByRole('button', { name: 'View Bookings' }));
 
     const futureCard = (await screen.findByText('TDB-1001')).closest('li')!;

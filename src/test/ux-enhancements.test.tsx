@@ -23,15 +23,16 @@ describe('UX enhancements and reusable flow', () => {
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
     expect(screen.getByText('Enter Details')).toHaveAttribute('aria-current', 'step');
 
-    await user.type(screen.getByLabelText('Devotee Name'), 'Priya Nair');
+    await user.type(await screen.findByLabelText('Devotee Name'), 'Priya Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9447555666');
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
-    const viewBookingsBtn = await screen.findByRole('button', {
+    const viewBookingsLink = await screen.findByRole('link', {
       name: 'View in My Bookings',
     });
-    await user.click(viewBookingsBtn);
+    await user.click(viewBookingsLink);
 
+    expect(window.location.pathname).toBe('/my-bookings');
     expect(await screen.findByText('Priya Nair', { exact: false })).toBeInTheDocument();
     expect(getBookingsSpy).toHaveBeenCalledTimes(1);
 
@@ -47,8 +48,8 @@ describe('UX enhancements and reusable flow', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'My Bookings' }));
-    await user.click(screen.getByRole('button', { name: 'Use demo phone' }));
+    await user.click(screen.getByRole('link', { name: 'My Bookings' }));
+    await user.click(await screen.findByRole('button', { name: 'Use demo phone' }));
 
     expect(await screen.findByText('TDB-1001')).toBeInTheDocument();
     expect(screen.getByText('TDB-1002')).toBeInTheDocument();

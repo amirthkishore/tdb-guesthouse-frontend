@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Booking } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
 import {
@@ -21,7 +22,7 @@ interface BookingCardProps {
 }
 
 /** Displays one booking with inline cancellation confirmation and rollback error states. */
-export function BookingCard({
+export const BookingCard = memo(function BookingCard({
   booking,
   isConfirming,
   isPendingCancel,
@@ -140,4 +141,4 @@ export function BookingCard({
       ) : null}
     </li>
   );
-}
+});

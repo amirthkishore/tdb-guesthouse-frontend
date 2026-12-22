@@ -9,6 +9,7 @@ import type { GuestHouse, RoomTypeAvailability } from '../api/types';
 interface UseGuestHouseAvailabilityParams {
   urlGuestHouseId: string;
   urlDate: string;
+  syncUrlFilters: boolean;
   onNormalizeFilters: (next: { guestHouseId: string; date: string }) => void;
 }
 
@@ -19,6 +20,7 @@ interface UseGuestHouseAvailabilityParams {
 export function useGuestHouseAvailability({
   urlGuestHouseId,
   urlDate,
+  syncUrlFilters,
   onNormalizeFilters,
 }: UseGuestHouseAvailabilityParams) {
   const [nightDates, setNightDates] = useState<string[]>(() =>
@@ -92,9 +94,9 @@ export function useGuestHouseAvailability({
     void loadGuestHouses();
   }, [loadGuestHouses]);
 
-  // Normalize missing or invalid URL query params once guest houses finish loading.
+  // Normalize missing or invalid URL query params only on the `/` availability route.
   useEffect(() => {
-    if (loadingGuestHouses || guestHouses.length === 0) return;
+    if (!syncUrlFilters || loadingGuestHouses || guestHouses.length === 0) return;
 
     const validGuestHouse =
       urlGuestHouseId && guestHouses.some((gh) => gh.id === urlGuestHouseId)
@@ -107,6 +109,7 @@ export function useGuestHouseAvailability({
       onNormalizeFilters({ guestHouseId: validGuestHouse, date: validDate });
     }
   }, [
+    syncUrlFilters,
     loadingGuestHouses,
     guestHouses,
     nightDates,

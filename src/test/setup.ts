@@ -4,5 +4,6 @@ import { afterEach } from 'vitest';
 afterEach(() => {
   window.history.replaceState({}, '', '/');
   window.localStorage.clear();
+  window.sessionStorage.clear();
   document.documentElement.lang = 'en';
 });
