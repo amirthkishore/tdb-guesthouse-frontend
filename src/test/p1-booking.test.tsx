@@ -26,6 +26,7 @@ describe('P1 – Room List and Booking Form', () => {
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
+    await user.type(screen.getByLabelText('Government ID Number'), '1234 5678 9012');
 
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
@@ -48,6 +49,7 @@ describe('P1 – Room List and Booking Form', () => {
     const roomsInput = screen.getByLabelText('Number of Rooms');
     await user.clear(roomsInput);
     await user.type(roomsInput, '9');
+    await user.type(screen.getByLabelText('Government ID Number'), '123456789012');
 
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 

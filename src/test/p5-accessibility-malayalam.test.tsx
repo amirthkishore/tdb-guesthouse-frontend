@@ -26,6 +26,9 @@ describe('P5 – Accessibility and Malayalam', () => {
     const nameField = await screen.findByLabelText('Devotee Name');
     const phoneField = screen.getByLabelText('Phone Number');
     const roomsField = screen.getByLabelText('Number of Rooms');
+    const govIdTypeField = screen.getByLabelText('Government ID Type');
+    const govIdNumberField = screen.getByLabelText('Government ID Number');
+    const emailField = screen.getByLabelText('Email ID (Optional)');
 
     // Verify all fields have accessible labels and can be filled via keyboard.
     nameField.focus();
@@ -36,6 +39,13 @@ describe('P5 – Accessibility and Malayalam', () => {
     await user.tab();
     expect(roomsField).toHaveFocus();
     await user.keyboard('{Control>}a{/Control}2');
+    await user.tab();
+    expect(govIdTypeField).toHaveFocus();
+    await user.tab();
+    expect(govIdNumberField).toHaveFocus();
+    await user.keyboard('456789012345');
+    await user.tab();
+    expect(emailField).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Book Rooms' })).toHaveFocus();
     await user.keyboard('{Enter}');
@@ -60,6 +70,7 @@ describe('P5 – Accessibility and Malayalam', () => {
     await user.click(within(card).getByRole('button', { name: 'Select Room' }));
     await user.type(await screen.findByLabelText('Devotee Name'), 'Suresh Kumar');
     await user.type(screen.getByLabelText('Phone Number'), '9447000111');
+    await user.type(screen.getByLabelText('Government ID Number'), '567890123456');
 
     act(() => {
       configureMockApi({ failureRate: 1 });

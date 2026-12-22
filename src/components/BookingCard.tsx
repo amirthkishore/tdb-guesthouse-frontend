@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { Booking } from '../api/types';
+import type { Booking, GovernmentIdType } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
 import {
   formatIstDate,
@@ -35,6 +35,13 @@ export const BookingCard = memo(function BookingCard({
 
   const checkInClosed = isCheckInPassed(booking.checkInTime);
   const isCancelled = booking.status === 'cancelled';
+
+  const idTypeLabels: Record<GovernmentIdType, string> = {
+    aadhaar: t.govIdOptionAadhaar,
+    voter_id: t.govIdOptionVoterId,
+    passport: t.govIdOptionPassport,
+    driving_licence: t.govIdOptionDrivingLicence,
+  };
 
   return (
     <li
@@ -91,6 +98,26 @@ export const BookingCard = memo(function BookingCard({
                 {booking.rooms}
               </dd>
             </div>
+            {booking.governmentIdType && booking.governmentIdMasked ? (
+              <div>
+                <dt className="inline font-medium text-slate-600">
+                  {t.idProofFieldLabel}:{' '}
+                </dt>
+                <dd className="inline font-semibold tabular-nums text-slate-900">
+                  {idTypeLabels[booking.governmentIdType]} ({booking.governmentIdMasked})
+                </dd>
+              </div>
+            ) : null}
+            {booking.email ? (
+              <div>
+                <dt className="inline font-medium text-slate-600">
+                  {t.emailFieldLabel}:{' '}
+                </dt>
+                <dd className="inline font-semibold text-slate-900">
+                  {booking.email}
+                </dd>
+              </div>
+            ) : null}
           </dl>
 
           <p className="text-xs text-stone-600">

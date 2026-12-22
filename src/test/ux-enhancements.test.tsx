@@ -25,6 +25,7 @@ describe('UX enhancements and reusable flow', () => {
 
     await user.type(await screen.findByLabelText('Devotee Name'), 'Priya Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9447555666');
+    await user.type(screen.getByLabelText('Government ID Number'), '890123456789');
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     const viewBookingsLink = await screen.findByRole('link', {

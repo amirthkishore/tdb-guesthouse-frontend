@@ -51,6 +51,7 @@ describe('Booking popup modal', () => {
 
     await user.type(await screen.findByLabelText('Devotee Name'), 'Karthik Nair');
     await user.type(screen.getByLabelText('Phone Number'), '9447112233');
+    await user.type(screen.getByLabelText('Government ID Number'), '678901234567');
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     const confirmation = await screen.findByRole('region', {
