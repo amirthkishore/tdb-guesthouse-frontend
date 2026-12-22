@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createBooking } from '../api/mockApi';
 import type { Booking, GuestHouse, RoomTypeAvailability } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
@@ -7,6 +7,9 @@ import {
   validateBookingForm,
   type BookingFieldErrors,
 } from '../utils/validation';
+import { AlertBanner } from './ui/AlertBanner';
+import { Button } from './ui/Button';
+import { FormField } from './ui/FormField';
 
 interface BookingFormProps {
   guestHouse: GuestHouse;
@@ -22,6 +25,16 @@ function generateIdempotencyKey(): string {
   return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function getValidRoomCount(raw: string): number | null {
+  if (raw.trim() === '') return null;
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
+}
+
+/**
+ * Validated booking form with synchronous double-submit protection
+ * and client-side idempotency key reuse across failed retries.
+ */
 export function BookingForm({
   guestHouse,
   room,
@@ -36,19 +49,31 @@ export function BookingForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
   // Synchronous ref mutex blocks rapid double-clicks before React disables the button.
   const isSubmittingRef = useRef(false);
-  // Reuse the same key across retries so a dropped response never creates a duplicate booking.
+  // Same key is reused on retries so a dropped response never creates a duplicate booking.
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
 
   const checkInClosed = isCheckInPassed(room.checkInTime);
   const cannotBook = checkInClosed || room.remainingRooms <= 0;
+  const validEstimateCount = getValidRoomCount(roomsInput);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSubmittingRef.current) {
-      return;
-    }
+    if (isSubmittingRef.current) return;
     setSubmitError(null);
 
     if (cannotBook) {
@@ -69,9 +94,7 @@ export function BookingForm({
       }
     );
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
     isSubmittingRef.current = true;
     setSubmitting(true);
@@ -102,28 +125,21 @@ export function BookingForm({
     }
   }
 
-  const parsedRooms = Number(roomsInput);
-  const validEstimateCount =
-    roomsInput.trim() !== '' &&
-    Number.isInteger(parsedRooms) &&
-    parsedRooms >= 1
-      ? parsedRooms
-      : null;
-
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="booking-form-heading"
-      className="rounded-xl border border-sandal-200 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-sandal-200 bg-white p-5 shadow-sm sm:p-6"
     >
       <h2 id="booking-form-heading" className="text-lg font-bold text-stone-900">
         {t.bookingFormHeading}
       </h2>
 
-      <div className="mt-3 rounded-lg bg-sandal-100 px-4 py-3 text-sm text-stone-800">
+      <div className="mt-3 rounded-xl border border-sandal-200 bg-sandal-50 px-4 py-3 text-sm text-stone-800">
         <p className="font-semibold text-stone-900">
           {guestHouse.name} — {room.roomType}
         </p>
-        <p className="mt-0.5 text-stone-700">
+        <p className="mt-0.5 tabular-nums text-stone-700">
           {formatIstDate(room.date, dateLocale)} · {t.checkInLabel}{' '}
           {formatIstTime(room.checkInTime, dateLocale)} ·{' '}
           <strong>{t.remainingCount(room.remainingRooms)}</strong>
@@ -131,141 +147,86 @@ export function BookingForm({
       </div>
 
       {cannotBook ? (
-        <p className="mt-4 rounded-lg border border-maroon-200 bg-maroon-50 px-4 py-3 text-sm font-medium text-maroon-800">
-          {checkInClosed ? t.cannotBookCheckInPassed : t.cannotBookSoldOut}
-        </p>
+        <div className="mt-4">
+          <AlertBanner
+            message={checkInClosed ? t.cannotBookCheckInPassed : t.cannotBookSoldOut}
+          />
+        </div>
       ) : (
-        <form onSubmit={(event) => void handleSubmit(event)} noValidate className="mt-4 space-y-4">
+        <form
+          onSubmit={(event) => void handleSubmit(event)}
+          noValidate
+          className="mt-5 space-y-5"
+        >
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="devotee-name"
-                className="mb-1.5 block text-sm font-semibold text-stone-800"
-              >
-                {t.devoteeNameLabel}
-              </label>
-              <input
-                id="devotee-name"
-                type="text"
-                autoComplete="name"
-                value={devoteeName}
-                aria-invalid={Boolean(fieldErrors.devoteeName)}
-                aria-describedby={fieldErrors.devoteeName ? 'devotee-name-error' : undefined}
-                onChange={(event) => {
-                  setDevoteeName(event.target.value);
-                  setFieldErrors((prev) => ({ ...prev, devoteeName: undefined }));
-                }}
-                placeholder={t.devoteeNamePlaceholder}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900"
-              />
-              {fieldErrors.devoteeName ? (
-                <p
-                  id="devotee-name-error"
-                  role="alert"
-                  className="mt-1 text-xs font-medium text-maroon-800"
-                >
-                  {fieldErrors.devoteeName}
-                </p>
-              ) : null}
-            </div>
+            <FormField
+              id="devotee-name"
+              label={t.devoteeNameLabel}
+              type="text"
+              autoComplete="name"
+              value={devoteeName}
+              error={fieldErrors.devoteeName}
+              placeholder={t.devoteeNamePlaceholder}
+              onChange={(event) => {
+                setDevoteeName(event.target.value);
+                setFieldErrors((prev) => ({ ...prev, devoteeName: undefined }));
+              }}
+            />
 
-            <div>
-              <label
-                htmlFor="devotee-phone"
-                className="mb-1.5 block text-sm font-semibold text-stone-800"
-              >
-                {t.phoneLabel}
-              </label>
-              <input
-                id="devotee-phone"
-                type="tel"
-                autoComplete="tel"
-                inputMode="numeric"
-                value={phone}
-                aria-invalid={Boolean(fieldErrors.phone)}
-                aria-describedby={fieldErrors.phone ? 'devotee-phone-error' : undefined}
-                onChange={(event) => {
-                  setPhone(event.target.value);
-                  setFieldErrors((prev) => ({ ...prev, phone: undefined }));
-                }}
-                placeholder={t.phonePlaceholder}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900"
-              />
-              {fieldErrors.phone ? (
-                <p
-                  id="devotee-phone-error"
-                  role="alert"
-                  className="mt-1 text-xs font-medium text-maroon-800"
-                >
-                  {fieldErrors.phone}
-                </p>
-              ) : null}
-            </div>
+            <FormField
+              id="devotee-phone"
+              label={t.phoneLabel}
+              type="tel"
+              autoComplete="tel"
+              inputMode="numeric"
+              value={phone}
+              error={fieldErrors.phone}
+              placeholder={t.phonePlaceholder}
+              onChange={(event) => {
+                setPhone(event.target.value);
+                setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+              }}
+            />
 
-            <div>
-              <label
-                htmlFor="rooms-count"
-                className="mb-1.5 block text-sm font-semibold text-stone-800"
-              >
-                {t.roomsCountLabel}
-              </label>
-              <input
-                id="rooms-count"
-                type="number"
-                min={1}
-                max={room.remainingRooms}
-                step={1}
-                value={roomsInput}
-                aria-invalid={Boolean(fieldErrors.rooms)}
-                aria-describedby={fieldErrors.rooms ? 'rooms-count-error' : undefined}
-                onChange={(event) => {
-                  setRoomsInput(event.target.value);
-                  setFieldErrors((prev) => ({ ...prev, rooms: undefined }));
-                }}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900"
-              />
-              {fieldErrors.rooms ? (
-                <p
-                  id="rooms-count-error"
-                  role="alert"
-                  className="mt-1 text-xs font-medium text-maroon-800"
-                >
-                  {fieldErrors.rooms}
-                </p>
-              ) : null}
-            </div>
+            <FormField
+              id="rooms-count"
+              label={t.roomsCountLabel}
+              type="number"
+              min={1}
+              max={room.remainingRooms}
+              step={1}
+              value={roomsInput}
+              error={fieldErrors.rooms}
+              onChange={(event) => {
+                setRoomsInput(event.target.value);
+                setFieldErrors((prev) => ({ ...prev, rooms: undefined }));
+              }}
+            />
           </div>
 
           {submitError ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-maroon-200 bg-maroon-50 px-4 py-3 text-sm font-medium text-maroon-800"
-            >
-              {submitError}
+            <div className="space-y-1.5">
+              <AlertBanner message={submitError} />
+              <p className="text-xs text-stone-700">{t.safeRetryNote}</p>
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-stone-600">
+          <div className="flex flex-col gap-3 border-t border-sandal-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm tabular-nums text-stone-700">
               {t.estimatedTotal}:{' '}
-              <strong className="text-stone-900">
+              <strong className="text-base font-bold text-stone-900">
                 {validEstimateCount !== null
                   ? `₹${(validEstimateCount * room.pricePerNightInr).toLocaleString(dateLocale)}`
                   : '—'}
               </strong>
             </p>
-            <button
-              type="submit"
-              disabled={submitting}
-              aria-busy={submitting}
-              className="inline-flex items-center justify-center rounded-lg bg-maroon-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-maroon-800 disabled:cursor-not-allowed disabled:bg-stone-400"
-            >
+            <Button type="submit" disabled={submitting} aria-busy={submitting}>
               {submitting
                 ? t.btnBooking
                 : submitError
                   ? t.btnRetryBooking
                   : t.btnBookRooms}
-            </button>
+            </Button>
           </div>
         </form>
       )}
