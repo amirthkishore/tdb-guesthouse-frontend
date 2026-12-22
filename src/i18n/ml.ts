@@ -46,6 +46,7 @@ export const ml: TranslationDict = {
   btnSelectRoom: 'മുറി തിരഞ്ഞെടുക്കുക',
 
   bookingFormHeading: 'തിരഞ്ഞെടുത്ത മുറി ബുക്ക് ചെയ്യുക',
+  closeBookingModal: 'ബുക്കിംഗ് ജാലകം അടയ്ക്കുക',
   remainingCount: (count: number) => `${count} ബാക്കിയുണ്ട്`,
   cannotBookCheckInPassed: 'ചെക്ക്-ഇൻ സമയം കഴിഞ്ഞതിനാൽ ബുക്കിംഗ് അടച്ചിരിക്കുന്നു.',
   cannotBookSoldOut: 'ഈ മുറി ഇനത്തിൽ മുറികൾ ബാക്കിയില്ല.',

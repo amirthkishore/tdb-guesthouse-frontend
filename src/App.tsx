@@ -9,6 +9,7 @@ import { MockApiControl } from './components/MockApiControl';
 import { MyBookings } from './components/MyBookings';
 import { RoomList } from './components/RoomList';
 import { StepIndicator } from './components/StepIndicator';
+import { Modal } from './components/ui/Modal';
 import { useGuestHouseAvailability } from './hooks/useGuestHouseAvailability';
 import { useUrlFilters } from './hooks/useUrlFilters';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
@@ -20,6 +21,7 @@ function AppContent() {
   const { t, dateLocale } = useI18n();
   const [activeView, setActiveView] = useState<ActiveView>('book');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [lastBooking, setLastBooking] = useState<Booking | null>(null);
   const [bookingsPhone, setBookingsPhone] = useState<string | null>(null);
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
@@ -71,6 +73,7 @@ function AppContent() {
   function clearActiveSelection() {
     setLastBooking(null);
     setSelectedRoomId(null);
+    setBookingSubmitting(false);
   }
 
   function handleSelectGuestHouse(id: string) {
@@ -84,6 +87,8 @@ function AppContent() {
   }
 
   function handleBookingSuccess(booking: Booking) {
+    setBookingSubmitting(false);
+    setSelectedRoomId(null);
     setLastBooking(booking);
     availability.adjustRemainingRooms(booking.roomTypeId, -booking.rooms);
     setStatusAnnouncement(
@@ -224,12 +229,21 @@ function AppContent() {
             />
 
             {availability.selectedGuestHouse && selectedRoom ? (
-              <BookingForm
-                key={selectedRoom.id}
-                guestHouse={availability.selectedGuestHouse}
-                room={selectedRoom}
-                onBookingSuccess={handleBookingSuccess}
-              />
+              <Modal
+                title={t.bookingFormHeading}
+                titleId="booking-modal-title"
+                closeLabel={t.closeBookingModal}
+                closeDisabled={bookingSubmitting}
+                onClose={() => setSelectedRoomId(null)}
+              >
+                <BookingForm
+                  key={selectedRoom.id}
+                  guestHouse={availability.selectedGuestHouse}
+                  room={selectedRoom}
+                  onBookingSuccess={handleBookingSuccess}
+                  onSubmittingChange={setBookingSubmitting}
+                />
+              </Modal>
             ) : null}
           </>
         ) : (

@@ -44,6 +44,7 @@ export const en = {
   btnSelectRoom: 'Select Room',
 
   bookingFormHeading: 'Book Selected Room',
+  closeBookingModal: 'Close booking dialog',
   remainingCount: (count: number) => `${count} remaining`,
   cannotBookCheckInPassed: 'Booking is closed because the check-in time has already passed.',
   cannotBookSoldOut: 'No rooms remain for this room type.',

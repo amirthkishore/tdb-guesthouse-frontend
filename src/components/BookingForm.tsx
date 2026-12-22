@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { createBooking } from '../api/mockApi';
 import type { Booking, GuestHouse, RoomTypeAvailability } from '../api/types';
 import { useI18n } from '../i18n/I18nContext';
@@ -16,6 +16,7 @@ interface BookingFormProps {
   room: RoomTypeAvailability;
   onBookingSuccess: (booking: Booking) => void;
   onBookingError?: (message: string) => void;
+  onSubmittingChange?: (submitting: boolean) => void;
 }
 
 function generateIdempotencyKey(): string {
@@ -32,14 +33,16 @@ function getValidRoomCount(raw: string): number | null {
 }
 
 /**
- * Validated booking form with synchronous double-submit protection
- * and client-side idempotency key reuse across failed retries.
+ * Validated booking form rendered inside the booking popup modal.
+ * Guards against rapid double-submits via a synchronous ref mutex and reuses
+ * the same idempotency key across retries after failures.
  */
 export function BookingForm({
   guestHouse,
   room,
   onBookingSuccess,
   onBookingError,
+  onSubmittingChange,
 }: BookingFormProps) {
   const { t, dateLocale } = useI18n();
   const [devoteeName, setDevoteeName] = useState('');
@@ -49,7 +52,6 @@ export function BookingForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const sectionRef = useRef<HTMLElement | null>(null);
   // Synchronous ref mutex blocks rapid double-clicks before React disables the button.
   const isSubmittingRef = useRef(false);
   // Same key is reused on retries so a dropped response never creates a duplicate booking.
@@ -59,17 +61,11 @@ export function BookingForm({
   const cannotBook = checkInClosed || room.remainingRooms <= 0;
   const validEstimateCount = getValidRoomCount(roomsInput);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof el.scrollIntoView !== 'function') return;
-    const prefersReducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'nearest',
-    });
-  }, []);
+  function setBusy(busy: boolean) {
+    isSubmittingRef.current = busy;
+    setSubmitting(busy);
+    onSubmittingChange?.(busy);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,8 +92,7 @@ export function BookingForm({
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    isSubmittingRef.current = true;
-    setSubmitting(true);
+    setBusy(true);
     try {
       const booking = await createBooking({
         guestHouseId: guestHouse.id,
@@ -120,22 +115,13 @@ export function BookingForm({
       setSubmitError(msg);
       onBookingError?.(msg);
     } finally {
-      isSubmittingRef.current = false;
-      setSubmitting(false);
+      setBusy(false);
     }
   }
 
   return (
-    <section
-      ref={sectionRef}
-      aria-labelledby="booking-form-heading"
-      className="rounded-2xl border border-sandal-200 bg-white p-5 shadow-sm sm:p-6"
-    >
-      <h2 id="booking-form-heading" className="text-lg font-bold text-stone-900">
-        {t.bookingFormHeading}
-      </h2>
-
-      <div className="mt-3 rounded-xl border border-sandal-200 bg-sandal-50 px-4 py-3 text-sm text-stone-800">
+    <div className="space-y-5">
+      <div className="rounded-xl border border-sandal-200 bg-sandal-50 px-4 py-3 text-sm text-stone-800">
         <p className="font-semibold text-stone-900">
           {guestHouse.name} — {room.roomType}
         </p>
@@ -147,31 +133,31 @@ export function BookingForm({
       </div>
 
       {cannotBook ? (
-        <div className="mt-4">
-          <AlertBanner
-            message={checkInClosed ? t.cannotBookCheckInPassed : t.cannotBookSoldOut}
-          />
-        </div>
+        <AlertBanner
+          message={checkInClosed ? t.cannotBookCheckInPassed : t.cannotBookSoldOut}
+        />
       ) : (
         <form
           onSubmit={(event) => void handleSubmit(event)}
           noValidate
-          className="mt-5 space-y-5"
+          className="space-y-5"
         >
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField
-              id="devotee-name"
-              label={t.devoteeNameLabel}
-              type="text"
-              autoComplete="name"
-              value={devoteeName}
-              error={fieldErrors.devoteeName}
-              placeholder={t.devoteeNamePlaceholder}
-              onChange={(event) => {
-                setDevoteeName(event.target.value);
-                setFieldErrors((prev) => ({ ...prev, devoteeName: undefined }));
-              }}
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <FormField
+                id="devotee-name"
+                label={t.devoteeNameLabel}
+                type="text"
+                autoComplete="name"
+                value={devoteeName}
+                error={fieldErrors.devoteeName}
+                placeholder={t.devoteeNamePlaceholder}
+                onChange={(event) => {
+                  setDevoteeName(event.target.value);
+                  setFieldErrors((prev) => ({ ...prev, devoteeName: undefined }));
+                }}
+              />
+            </div>
 
             <FormField
               id="devotee-phone"
@@ -230,6 +216,6 @@ export function BookingForm({
           </div>
         </form>
       )}
-    </section>
+    </div>
   );
 }
