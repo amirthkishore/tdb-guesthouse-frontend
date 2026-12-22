@@ -5,6 +5,7 @@ export const ml: TranslationDict = {
   boardName: 'തിരുവിതാംകൂർ ദേവസ്വം ബോർഡ്',
   appTitle: 'അതിഥി മന്ദിരം മുറി ബുക്കിംഗ്',
   languageSwitchLabel: 'ഭാഷ',
+  primaryNavLabel: 'പ്രധാന വിഭാഗങ്ങൾ',
   navRoomAvailability: 'മുറികളുടെ ലഭ്യത',
   navMyBookings: 'എന്റെ ബുക്കിംഗുകൾ',
 

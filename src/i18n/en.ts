@@ -3,6 +3,7 @@ export const en = {
   boardName: 'Travancore Devaswom Board',
   appTitle: 'Guest House Room Booking',
   languageSwitchLabel: 'Language',
+  primaryNavLabel: 'Primary sections',
   navRoomAvailability: 'Room Availability',
   navMyBookings: 'My Bookings',
 

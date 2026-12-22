@@ -244,7 +244,7 @@ function AppContent() {
 
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 py-6">
         <nav
-          aria-label="Primary sections"
+          aria-label={t.primaryNavLabel}
           className="flex gap-2 border-b border-sandal-200 pb-3"
         >
           <button
