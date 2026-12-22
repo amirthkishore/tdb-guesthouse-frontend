@@ -211,7 +211,7 @@ export default function App() {
                 : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
             }`}
           >
-            Book Rooms
+            Room Availability
           </button>
           <button
             type="button"
