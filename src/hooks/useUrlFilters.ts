@@ -49,22 +49,21 @@ export function useUrlFilters(onPopState?: () => void) {
 
   const setFilters = useCallback(
     (partial: Partial<UrlFilterState>, options?: { replace?: boolean }) => {
-      setFiltersState((current) => {
-        const next: UrlFilterState = {
-          guestHouseId: partial.guestHouseId ?? current.guestHouseId,
-          date: partial.date ?? current.date,
-        };
-        const nextSearch = buildSearchString(next);
-        if (window.location.search !== nextSearch) {
-          const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
-          if (options?.replace) {
-            window.history.replaceState({}, '', nextUrl);
-          } else {
-            window.history.pushState({}, '', nextUrl);
-          }
+      const current = readFiltersFromUrl();
+      const next: UrlFilterState = {
+        guestHouseId: partial.guestHouseId ?? current.guestHouseId,
+        date: partial.date ?? current.date,
+      };
+      const nextSearch = buildSearchString(next);
+      if (window.location.search !== nextSearch) {
+        const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+        if (options?.replace) {
+          window.history.replaceState({}, '', nextUrl);
+        } else {
+          window.history.pushState({}, '', nextUrl);
         }
-        return next;
-      });
+      }
+      setFiltersState(next);
     },
     []
   );
