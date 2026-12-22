@@ -65,8 +65,8 @@ All variables live in `.env` (git-ignored) with defaults documented in `.env.exa
 
 ## Pull Requests
 
-- P1 – Room List and Booking Form (`feature/p1-room-list`): _https://github.com/<your-username>/tdb-guesthouse-frontend/pull/1_
-- P2 – Shareable Filters (`feature/p2-shareable-filters`): _https://github.com/<your-username>/tdb-guesthouse-frontend/pull/2_
-- P3 – Safe Submit (`feature/p3-safe-submit`): _https://github.com/<your-username>/tdb-guesthouse-frontend/pull/3_
-- P4 – My Bookings and Cancellation (`feature/p4-my-bookings`): _https://github.com/<your-username>/tdb-guesthouse-frontend/pull/4_
-- P5 – Accessibility and Malayalam (`feature/p5-accessibility-malayalam`): _https://github.com/<your-username>/tdb-guesthouse-frontend/pull/5_
+- P1 – Room List and Booking Form (`feature/p1-room-list`): https://github.com/amirthkishore/tdb-guesthouse-frontend/pull/1
+- P2 – Shareable Filters (`feature/p2-shareable-filters`): https://github.com/amirthkishore/tdb-guesthouse-frontend/pull/2
+- P3 – Safe Submit (`feature/p3-safe-submit`): https://github.com/amirthkishore/tdb-guesthouse-frontend/pull/3
+- P4 – My Bookings and Cancellation (`feature/p4-my-bookings`): https://github.com/amirthkishore/tdb-guesthouse-frontend/pull/4
+- P5 – Accessibility and Malayalam (`feature/p5-accessibility-malayalam`): https://github.com/amirthkishore/tdb-guesthouse-frontend/pull/5

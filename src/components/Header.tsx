@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { TempleLampIcon } from './ui/Icons';
 
@@ -16,7 +17,7 @@ export function Header({ children }: HeaderProps) {
         className="h-1 w-full bg-gradient-to-r from-maroon-800 via-amber-600 to-maroon-800"
       />
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 rounded-lg">
           <div
             aria-hidden="true"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-maroon-700 text-amber-100 shadow-sm"
@@ -31,7 +32,7 @@ export function Header({ children }: HeaderProps) {
               {t.appTitle}
             </h1>
           </div>
-        </div>
+        </Link>
         {children ? <div className="flex items-center gap-2">{children}</div> : null}
       </div>
     </header>

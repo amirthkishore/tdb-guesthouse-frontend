@@ -11,6 +11,7 @@ import type { Booking } from './api/types';
 import { Header } from './components/Header';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { MockApiControl } from './components/MockApiControl';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { PageLoader } from './components/ui/PageLoader';
 import { useGuestHouseAvailability } from './hooks/useGuestHouseAvailability';
 import { useUrlFilters } from './hooks/useUrlFilters';
@@ -149,52 +150,54 @@ function AppShell() {
           </NavLink>
         </nav>
 
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <RoomAvailabilityPage
-                nightDates={availability.nightDates}
-                guestHouses={availability.guestHouses}
-                selectedGuestHouseId={availability.selectedGuestHouseId}
-                selectedDate={availability.selectedDate}
-                selectedGuestHouse={availability.selectedGuestHouse}
-                loadingGuestHouses={availability.loadingGuestHouses}
-                guestHouseError={availability.guestHouseError}
-                rooms={availability.rooms}
-                loadingRooms={availability.loadingRooms}
-                roomsError={availability.roomsError}
-                lastBooking={lastBooking}
-                onClearLastBooking={() => setLastBooking(null)}
-                onSelectGuestHouse={(id) => {
-                  setLastBooking(null);
-                  setFilters({ guestHouseId: id, date: availability.selectedDate });
-                }}
-                onSelectDate={(date) => {
-                  setLastBooking(null);
-                  setFilters({ guestHouseId: availability.selectedGuestHouseId, date });
-                }}
-                onRetryGuestHouses={() => void availability.reloadGuestHouses()}
-                onRetryRooms={() =>
-                  void availability.reloadRooms(
-                    availability.selectedGuestHouseId,
-                    availability.selectedDate
-                  )
-                }
-                onBookingSuccess={handleBookingSuccess}
-              />
-            }
-          />
-          <Route
-            path="/my-bookings"
-            element={
-              <Suspense fallback={<PageLoader message={t.loadingPage} />}>
-                <LazyMyBookingsPage onBookingCancelled={handleBookingCancelled} />
-              </Suspense>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <RoomAvailabilityPage
+                  nightDates={availability.nightDates}
+                  guestHouses={availability.guestHouses}
+                  selectedGuestHouseId={availability.selectedGuestHouseId}
+                  selectedDate={availability.selectedDate}
+                  selectedGuestHouse={availability.selectedGuestHouse}
+                  loadingGuestHouses={availability.loadingGuestHouses}
+                  guestHouseError={availability.guestHouseError}
+                  rooms={availability.rooms}
+                  loadingRooms={availability.loadingRooms}
+                  roomsError={availability.roomsError}
+                  lastBooking={lastBooking}
+                  onClearLastBooking={() => setLastBooking(null)}
+                  onSelectGuestHouse={(id) => {
+                    setLastBooking(null);
+                    setFilters({ guestHouseId: id, date: availability.selectedDate });
+                  }}
+                  onSelectDate={(date) => {
+                    setLastBooking(null);
+                    setFilters({ guestHouseId: availability.selectedGuestHouseId, date });
+                  }}
+                  onRetryGuestHouses={() => void availability.reloadGuestHouses()}
+                  onRetryRooms={() =>
+                    void availability.reloadRooms(
+                      availability.selectedGuestHouseId,
+                      availability.selectedDate
+                    )
+                  }
+                  onBookingSuccess={handleBookingSuccess}
+                />
+              }
+            />
+            <Route
+              path="/my-bookings"
+              element={
+                <Suspense fallback={<PageLoader message={t.loadingPage} />}>
+                  <LazyMyBookingsPage onBookingCancelled={handleBookingCancelled} />
+                </Suspense>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
 
       <MockApiControl onResetData={handleResetData} />
