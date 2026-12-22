@@ -4,12 +4,15 @@ import {
   getMockApiConfig,
   resetMockApi,
 } from '../api/mockApi';
+import { DEMO_DEVOTEE_PHONE } from '../api/seed';
+import { useI18n } from '../i18n/I18nContext';
 
 interface MockApiControlProps {
   onResetData: () => void;
 }
 
 export function MockApiControl({ onResetData }: MockApiControlProps) {
+  const { t } = useI18n();
   const [failurePercent, setFailurePercent] = useState(() =>
     Math.round(getMockApiConfig().failureRate * 100)
   );
@@ -39,12 +42,12 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
     <footer className="mx-auto mt-10 max-w-5xl px-4 pb-8">
       <details className="rounded-xl border border-sandal-200 bg-white/80 text-sm text-stone-700">
         <summary className="cursor-pointer px-4 py-3 font-medium text-stone-800 hover:text-maroon-800">
-          Mock Network Controls (Failure rate: {failurePercent}%)
+          {t.mockControlsSummary(failurePercent)}
         </summary>
         <div className="flex flex-col gap-4 border-t border-sandal-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex flex-1 flex-col gap-1.5 sm:max-w-xs">
             <span className="font-medium text-stone-800">
-              Simulated Failure Rate: {failurePercent}%
+              {t.mockFailureRateLabel(failurePercent)}
             </span>
             <input
               type="range"
@@ -63,17 +66,15 @@ export function MockApiControl({ onResetData }: MockApiControlProps) {
               onChange={(event) => handleFailAfterCommitChange(event.target.checked)}
               className="h-4 w-4 accent-maroon-700"
             />
-            Drop next booking response after commit
+            {t.mockDropAfterCommit}
           </label>
-          <p className="text-xs text-stone-600">
-            Latency: 200–1500 ms (in-memory store). Sample phone for My Bookings: 9876543210.
-          </p>
+          <p className="text-xs text-stone-600">{t.mockControlsHint(DEMO_DEVOTEE_PHONE)}</p>
           <button
             type="button"
             onClick={handleReset}
             className="inline-flex shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
           >
-            Reset Demo Data
+            {t.btnResetDemoData}
           </button>
         </div>
       </details>

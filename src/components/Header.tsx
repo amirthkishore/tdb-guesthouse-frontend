@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 
 interface HeaderProps {
   children?: ReactNode;
 }
 
 export function Header({ children }: HeaderProps) {
+  const { t } = useI18n();
+
   return (
     <header className="border-b border-sandal-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -30,10 +33,10 @@ export function Header({ children }: HeaderProps) {
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-maroon-700">
-              Travancore Devaswom Board
+              {t.boardName}
             </p>
             <h1 className="text-lg font-bold leading-tight text-stone-900 sm:text-xl">
-              Guest House Room Booking
+              {t.appTitle}
             </h1>
           </div>
         </div>

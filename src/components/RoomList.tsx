@@ -1,4 +1,5 @@
 import type { RoomTypeAvailability } from '../api/types';
+import { useI18n } from '../i18n/I18nContext';
 import { formatIstTime, isCheckInPassed } from '../utils/datetime';
 
 interface RoomListProps {
@@ -20,6 +21,8 @@ export function RoomList({
   onSelectRoom,
   onRetry,
 }: RoomListProps) {
+  const { t, dateLocale } = useI18n();
+
   if (!hasSelection) {
     return null;
   }
@@ -28,11 +31,11 @@ export function RoomList({
     <section aria-labelledby="room-list-heading" className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 id="room-list-heading" className="text-lg font-bold text-stone-900">
-          Available Room Types
+          {t.roomListHeading}
         </h2>
         {!loading && !error && rooms.length > 0 ? (
           <span className="text-xs font-medium text-stone-600">
-            {rooms.length} room type(s)
+            {t.roomTypesCount(rooms.length)}
           </span>
         ) : null}
       </div>
@@ -42,12 +45,10 @@ export function RoomList({
           aria-busy="true"
           className="rounded-xl border border-sandal-200 bg-white p-6 text-center shadow-sm"
         >
-          <p className="text-sm font-medium text-stone-700">
-            Loading room availability...
-          </p>
+          <p className="text-sm font-medium text-stone-700">{t.loadingRooms}</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-maroon-200 bg-maroon-50 p-4">
+        <div role="alert" className="rounded-xl border border-maroon-200 bg-maroon-50 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-medium text-maroon-800">{error}</p>
             <button
@@ -55,18 +56,14 @@ export function RoomList({
               onClick={onRetry}
               className="inline-flex shrink-0 items-center justify-center rounded-lg bg-maroon-700 px-4 py-2 text-sm font-medium text-white hover:bg-maroon-800"
             >
-              Retry
+              {t.retry}
             </button>
           </div>
         </div>
       ) : rooms.length === 0 ? (
         <div className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center">
-          <p className="text-sm font-semibold text-stone-800">
-            No rooms listed for this guest house and night.
-          </p>
-          <p className="mt-1 text-xs text-stone-600">
-            Please choose another night or guest house to check availability.
-          </p>
+          <p className="text-sm font-semibold text-stone-800">{t.emptyRoomsTitle}</p>
+          <p className="mt-1 text-xs text-stone-600">{t.emptyRoomsHint}</p>
         </div>
       ) : (
         <ul className="grid gap-3">
@@ -93,48 +90,44 @@ export function RoomList({
                       </h3>
                       {checkInClosed ? (
                         <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-semibold text-stone-800">
-                          Check-in passed
+                          {t.statusCheckInPassed}
                         </span>
                       ) : soldOut ? (
                         <span className="rounded-full bg-maroon-100 px-2.5 py-0.5 text-xs font-semibold text-maroon-800">
-                          Fully booked
+                          {t.statusFullyBooked}
                         </span>
                       ) : (
                         <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
-                          Available
+                          {t.statusAvailable}
                         </span>
                       )}
                     </div>
 
                     <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-700">
                       <span>
-                        Check-in:{' '}
+                        {t.checkInLabel}:{' '}
                         <strong className="font-semibold text-stone-900">
-                          {formatIstTime(room.checkInTime)}
+                          {formatIstTime(room.checkInTime, dateLocale)}
                         </strong>
                       </span>
                       <span>
-                        Remaining:{' '}
+                        {t.remainingLabel}:{' '}
                         <strong className="font-semibold text-stone-900">
-                          {room.remainingRooms} of {room.totalRooms}
+                          {t.remainingOfTotal(room.remainingRooms, room.totalRooms)}
                         </strong>
                       </span>
                       <span>
-                        Tariff:{' '}
+                        {t.tariffLabel}:{' '}
                         <strong className="font-semibold text-stone-900">
-                          ₹{room.pricePerNightInr.toLocaleString('en-IN')} / night
+                          ₹{room.pricePerNightInr.toLocaleString(dateLocale)} / {t.perNight}
                         </strong>
                       </span>
                     </div>
 
                     {checkInClosed ? (
-                      <p className="text-xs text-stone-600">
-                        Booking is closed because the check-in time has already passed.
-                      </p>
+                      <p className="text-xs text-stone-600">{t.reasonCheckInPassed}</p>
                     ) : soldOut ? (
-                      <p className="text-xs text-maroon-800">
-                        No rooms remain for this room type on the selected night.
-                      </p>
+                      <p className="text-xs text-maroon-800">{t.reasonFullyBooked}</p>
                     ) : null}
                   </div>
 
@@ -151,11 +144,11 @@ export function RoomList({
                   >
                     {disabled
                       ? checkInClosed
-                        ? 'Check-in Passed'
-                        : 'Fully Booked'
+                        ? t.btnCheckInPassed
+                        : t.btnFullyBooked
                       : isSelected
-                        ? 'Selected'
-                        : 'Select Room'}
+                        ? t.btnSelected
+                        : t.btnSelectRoom}
                   </button>
                 </div>
               </li>

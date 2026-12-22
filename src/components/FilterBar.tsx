@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GuestHouse } from '../api/types';
+import { useI18n } from '../i18n/I18nContext';
 import { formatIstDate } from '../utils/datetime';
 
 interface FilterBarProps {
@@ -25,6 +26,7 @@ export function FilterBar({
   onSelectDate,
   onRetryGuestHouses,
 }: FilterBarProps) {
+  const { t, dateLocale } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
 
   async function handleCopyLink() {
@@ -40,7 +42,8 @@ export function FilterBar({
   if (guestHouseError) {
     return (
       <section
-        aria-label="Guest house and night selection"
+        aria-label={t.filterSectionLabel}
+        role="alert"
         className="rounded-xl border border-maroon-200 bg-maroon-50 p-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -50,7 +53,7 @@ export function FilterBar({
             onClick={onRetryGuestHouses}
             className="inline-flex shrink-0 items-center justify-center rounded-lg bg-maroon-700 px-4 py-2 text-sm font-medium text-white hover:bg-maroon-800"
           >
-            Retry
+            {t.retry}
           </button>
         </div>
       </section>
@@ -59,7 +62,7 @@ export function FilterBar({
 
   return (
     <section
-      aria-label="Guest house and night selection"
+      aria-label={t.filterSectionLabel}
       className="rounded-xl border border-sandal-200 bg-white p-4 shadow-sm sm:p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -68,7 +71,7 @@ export function FilterBar({
             htmlFor="guest-house-select"
             className="mb-1.5 block text-sm font-semibold text-stone-800"
           >
-            Guest House
+            {t.guestHouseLabel}
           </label>
           <select
             id="guest-house-select"
@@ -78,9 +81,9 @@ export function FilterBar({
             className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 shadow-sm disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
           >
             {loadingGuestHouses ? (
-              <option value="">Loading guest houses...</option>
+              <option value="">{t.loadingGuestHouses}</option>
             ) : guestHouses.length === 0 ? (
-              <option value="">No guest houses available</option>
+              <option value="">{t.noGuestHouses}</option>
             ) : (
               guestHouses.map((gh) => (
                 <option key={gh.id} value={gh.id}>
@@ -96,7 +99,7 @@ export function FilterBar({
             htmlFor="night-date-select"
             className="mb-1.5 block text-sm font-semibold text-stone-800"
           >
-            Night (IST)
+            {t.nightLabel}
           </label>
           <select
             id="night-date-select"
@@ -107,8 +110,8 @@ export function FilterBar({
           >
             {nightDates.map((date, idx) => (
               <option key={date} value={date}>
-                {formatIstDate(date)}
-                {idx === 0 ? ' (Today — Check-in passed)' : ''}
+                {formatIstDate(date, dateLocale)}
+                {idx === 0 ? ` (${t.todayCheckInPassed})` : ''}
               </option>
             ))}
           </select>
@@ -122,7 +125,7 @@ export function FilterBar({
             onClick={() => void handleCopyLink()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
           >
-            {linkCopied ? 'Link copied' : 'Copy shareable link'}
+            {linkCopied ? t.linkCopied : t.copyLink}
           </button>
         </div>
       ) : null}

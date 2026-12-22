@@ -8,15 +8,18 @@ import type { Booking, GuestHouse, RoomTypeAvailability } from './api/types';
 import { BookingForm } from './components/BookingForm';
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
+import { LanguageSwitch } from './components/LanguageSwitch';
 import { MockApiControl } from './components/MockApiControl';
 import { MyBookings } from './components/MyBookings';
 import { RoomList } from './components/RoomList';
 import { useUrlFilters } from './hooks/useUrlFilters';
+import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { formatIstDate, formatIstTime } from './utils/datetime';
 
 type ActiveView = 'book' | 'bookings';
 
-export default function App() {
+function AppContent() {
+  const { t, dateLocale } = useI18n();
   const [activeView, setActiveView] = useState<ActiveView>('book');
   const [nightDates, setNightDates] = useState<string[]>(() =>
     getAvailableNightDates()
@@ -30,8 +33,11 @@ export default function App() {
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [lastBooking, setLastBooking] = useState<Booking | null>(null);
+  const [statusAnnouncement, setStatusAnnouncement] = useState('');
   const [resetVersion, setResetVersion] = useState(0);
+
   const roomsRequestIdRef = useRef(0);
+  const confirmationRef = useRef<HTMLElement | null>(null);
 
   const handlePopState = useCallback(() => {
     setLastBooking(null);
@@ -135,6 +141,12 @@ export default function App() {
     }
   }, [selectedGuestHouseId, selectedDate, resetVersion, loadRooms]);
 
+  useEffect(() => {
+    if (lastBooking && confirmationRef.current) {
+      confirmationRef.current.focus();
+    }
+  }, [lastBooking]);
+
   function handleSelectGuestHouse(id: string) {
     setLastBooking(null);
     setSelectedRoomId(null);
@@ -159,6 +171,15 @@ export default function App() {
           : room
       )
     );
+    setStatusAnnouncement(
+      `${t.bookingConfirmedTitle(booking.id)}. ${t.bookingConfirmedDetail(
+        booking.rooms,
+        booking.guestHouseName,
+        booking.roomType,
+        formatIstDate(booking.date, dateLocale),
+        formatIstTime(booking.checkInTime, dateLocale)
+      )}`
+    );
   }
 
   function handleBookingCancelled(booking: Booking) {
@@ -175,6 +196,7 @@ export default function App() {
           : room
       )
     );
+    setStatusAnnouncement(t.cancelSuccessAnnouncement(booking.id));
   }
 
   function handleResetData() {
@@ -183,6 +205,7 @@ export default function App() {
     setNightDates(nextDates);
     setSelectedRoomId(null);
     setLastBooking(null);
+    setStatusAnnouncement('');
     setFilters(
       { guestHouseId: selectedGuestHouseId || undefined, date: nextDate },
       { replace: true }
@@ -198,9 +221,32 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-sandal-50">
-      <Header />
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-        <nav aria-label="Primary sections" className="flex gap-2 border-b border-sandal-200 pb-3">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-maroon-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t.skipToContent}
+      </a>
+
+      {/* Persistent live region so screen readers announce booking & cancellation outcomes. */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {statusAnnouncement}
+      </div>
+
+      <Header>
+        <LanguageSwitch />
+      </Header>
+
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 py-6">
+        <nav
+          aria-label="Primary sections"
+          className="flex gap-2 border-b border-sandal-200 pb-3"
+        >
           <button
             type="button"
             aria-current={activeView === 'book' ? 'page' : undefined}
@@ -211,7 +257,7 @@ export default function App() {
                 : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
             }`}
           >
-            Room Availability
+            {t.navRoomAvailability}
           </button>
           <button
             type="button"
@@ -223,7 +269,7 @@ export default function App() {
                 : 'border border-sandal-200 bg-white text-stone-800 hover:bg-sandal-100'
             }`}
           >
-            My Bookings
+            {t.navMyBookings}
           </button>
         </nav>
 
@@ -242,15 +288,23 @@ export default function App() {
             />
 
             {lastBooking ? (
-              <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
-                <h2 className="text-base font-bold">
-                  Booking Confirmed — {lastBooking.id}
+              <section
+                ref={confirmationRef}
+                tabIndex={-1}
+                aria-labelledby="booking-confirmed-heading"
+                className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950"
+              >
+                <h2 id="booking-confirmed-heading" className="text-base font-bold">
+                  {t.bookingConfirmedTitle(lastBooking.id)}
                 </h2>
                 <p className="mt-1 text-sm">
-                  {lastBooking.rooms} room(s) booked at{' '}
-                  <strong>{lastBooking.guestHouseName}</strong> ({lastBooking.roomType}) for{' '}
-                  {formatIstDate(lastBooking.date)}, check-in{' '}
-                  {formatIstTime(lastBooking.checkInTime)}.
+                  {t.bookingConfirmedDetail(
+                    lastBooking.rooms,
+                    lastBooking.guestHouseName,
+                    lastBooking.roomType,
+                    formatIstDate(lastBooking.date, dateLocale),
+                    formatIstTime(lastBooking.checkInTime, dateLocale)
+                  )}
                 </p>
               </section>
             ) : null}
@@ -283,5 +337,13 @@ export default function App() {
       </main>
       <MockApiControl onResetData={handleResetData} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }
