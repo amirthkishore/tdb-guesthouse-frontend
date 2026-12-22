@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as mockApi from '../api/mockApi';
@@ -61,7 +61,9 @@ describe('P3 – Safe Submit', () => {
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
 
-    mockApi.configureMockApi({ failureRate: 1 });
+    act(() => {
+      mockApi.configureMockApi({ failureRate: 1 });
+    });
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     expect(await screen.findByText(/Temporary network error/i)).toBeInTheDocument();
@@ -69,7 +71,9 @@ describe('P3 – Safe Submit', () => {
     expect(phoneInput).toHaveValue('9887766554');
     expect(roomsInput).toHaveValue(2);
 
-    mockApi.configureMockApi({ failureRate: 0 });
+    act(() => {
+      mockApi.configureMockApi({ failureRate: 0 });
+    });
     await user.click(screen.getByRole('button', { name: 'Retry Booking' }));
 
     expect(
@@ -91,12 +95,20 @@ describe('P3 – Safe Submit', () => {
     await user.clear(roomsInput);
     await user.type(roomsInput, '2');
 
-    mockApi.configureMockApi({ failNextBookingAfterCommit: true });
+    act(() => {
+      mockApi.configureMockApi({ failNextBookingAfterCommit: true });
+    });
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     expect(
       await screen.findByText(/Connection dropped while waiting for confirmation/i)
     ).toBeInTheDocument();
+
+    // One-shot drop toggle must uncheck itself once fired so UI stays synced.
+    const dropCheckbox = screen.getByLabelText(
+      'Drop next booking response after commit'
+    );
+    expect(dropCheckbox).not.toBeChecked();
 
     // Form still retains values.
     expect(screen.getByLabelText('Devotee Name')).toHaveValue('Devika Nair');

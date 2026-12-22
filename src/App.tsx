@@ -31,6 +31,7 @@ function AppContent() {
   const handlePopState = useCallback(() => {
     setLastBooking(null);
     setSelectedRoomId(null);
+    setBookingSubmitting(false);
   }, []);
 
   const {

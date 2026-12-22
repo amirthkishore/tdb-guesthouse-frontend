@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { configureMockApi, getAvailableNightDates, resetMockApi } from '../api/mockApi';
@@ -61,7 +61,9 @@ describe('P5 – Accessibility and Malayalam', () => {
     await user.type(screen.getByLabelText('Devotee Name'), 'Suresh Kumar');
     await user.type(screen.getByLabelText('Phone Number'), '9447000111');
 
-    configureMockApi({ failureRate: 1 });
+    act(() => {
+      configureMockApi({ failureRate: 1 });
+    });
     await user.click(screen.getByRole('button', { name: 'Book Rooms' }));
 
     const alert = await screen.findByRole('alert');
