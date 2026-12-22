@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getAvailableNightDates,
   getGuestHouses,
@@ -10,6 +10,7 @@ import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
 import { MockApiControl } from './components/MockApiControl';
 import { RoomList } from './components/RoomList';
+import { useUrlFilters } from './hooks/useUrlFilters';
 import { formatIstDate, formatIstTime } from './utils/datetime';
 
 export default function App() {
@@ -20,17 +21,34 @@ export default function App() {
   const [loadingGuestHouses, setLoadingGuestHouses] = useState(true);
   const [guestHouseError, setGuestHouseError] = useState<string | null>(null);
 
-  const [selectedGuestHouseId, setSelectedGuestHouseId] = useState('');
-  const [selectedDate, setSelectedDate] = useState(
-    () => nightDates[1] ?? nightDates[0] ?? ''
-  );
-
   const [rooms, setRooms] = useState<RoomTypeAvailability[]>([]);
   const [loadingRooms, setLoadingRooms] = useState(false);
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [lastBooking, setLastBooking] = useState<Booking | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
+  const roomsRequestIdRef = useRef(0);
+
+  const handlePopState = useCallback(() => {
+    setLastBooking(null);
+    setSelectedRoomId(null);
+  }, []);
+
+  const {
+    guestHouseId: urlGuestHouseId,
+    date: urlDate,
+    setFilters,
+  } = useUrlFilters(handlePopState);
+
+  const defaultDate = nightDates[1] ?? nightDates[0] ?? '';
+  const selectedDate =
+    urlDate && nightDates.includes(urlDate) ? urlDate : defaultDate;
+  const selectedGuestHouseId =
+    guestHouses.length > 0
+      ? guestHouses.some((gh) => gh.id === urlGuestHouseId)
+        ? urlGuestHouseId
+        : guestHouses[0]!.id
+      : '';
 
   const loadGuestHouses = useCallback(async () => {
     setLoadingGuestHouses(true);
@@ -38,12 +56,6 @@ export default function App() {
     try {
       const data = await getGuestHouses();
       setGuestHouses(data);
-      setSelectedGuestHouseId((current) => {
-        if (current && data.some((gh) => gh.id === current)) {
-          return current;
-        }
-        return data[0]?.id ?? '';
-      });
     } catch (error) {
       setGuestHouseError(
         error instanceof Error ? error.message : 'Unable to load guest houses.'
@@ -53,9 +65,36 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (loadingGuestHouses || guestHouses.length === 0) return;
+    const validGuestHouse =
+      urlGuestHouseId && guestHouses.some((gh) => gh.id === urlGuestHouseId)
+        ? urlGuestHouseId
+        : guestHouses[0]!.id;
+    const validDate =
+      urlDate && nightDates.includes(urlDate) ? urlDate : defaultDate;
+
+    if (validGuestHouse !== urlGuestHouseId || validDate !== urlDate) {
+      setFilters(
+        { guestHouseId: validGuestHouse, date: validDate },
+        { replace: true }
+      );
+    }
+  }, [
+    loadingGuestHouses,
+    guestHouses,
+    nightDates,
+    urlGuestHouseId,
+    urlDate,
+    defaultDate,
+    setFilters,
+  ]);
+
   const loadRooms = useCallback(async (guestHouseId: string, date: string) => {
+    const requestId = ++roomsRequestIdRef.current;
     if (!guestHouseId || !date) {
       setRooms([]);
+      setLoadingRooms(false);
       return;
     }
     setLoadingRooms(true);
@@ -63,14 +102,22 @@ export default function App() {
     setSelectedRoomId(null);
     try {
       const data = await getRooms(guestHouseId, date);
+      if (requestId !== roomsRequestIdRef.current) {
+        return;
+      }
       setRooms(data);
     } catch (error) {
+      if (requestId !== roomsRequestIdRef.current) {
+        return;
+      }
       setRooms([]);
       setRoomsError(
         error instanceof Error ? error.message : 'Unable to load room availability.'
       );
     } finally {
-      setLoadingRooms(false);
+      if (requestId === roomsRequestIdRef.current) {
+        setLoadingRooms(false);
+      }
     }
   }, []);
 
@@ -83,6 +130,18 @@ export default function App() {
       void loadRooms(selectedGuestHouseId, selectedDate);
     }
   }, [selectedGuestHouseId, selectedDate, resetVersion, loadRooms]);
+
+  function handleSelectGuestHouse(id: string) {
+    setLastBooking(null);
+    setSelectedRoomId(null);
+    setFilters({ guestHouseId: id, date: selectedDate });
+  }
+
+  function handleSelectDate(date: string) {
+    setLastBooking(null);
+    setSelectedRoomId(null);
+    setFilters({ guestHouseId: selectedGuestHouseId, date });
+  }
 
   function handleBookingSuccess(booking: Booking) {
     setLastBooking(booking);
@@ -102,9 +161,12 @@ export default function App() {
     const nextDates = getAvailableNightDates();
     const nextDate = nextDates[1] ?? nextDates[0] ?? '';
     setNightDates(nextDates);
-    setSelectedDate(nextDate);
     setSelectedRoomId(null);
     setLastBooking(null);
+    setFilters(
+      { guestHouseId: selectedGuestHouseId || undefined, date: nextDate },
+      { replace: true }
+    );
     setResetVersion((version) => version + 1);
     void loadGuestHouses();
   }
@@ -125,14 +187,8 @@ export default function App() {
           selectedDate={selectedDate}
           loadingGuestHouses={loadingGuestHouses}
           guestHouseError={guestHouseError}
-          onSelectGuestHouse={(id) => {
-            setLastBooking(null);
-            setSelectedGuestHouseId(id);
-          }}
-          onSelectDate={(date) => {
-            setLastBooking(null);
-            setSelectedDate(date);
-          }}
+          onSelectGuestHouse={handleSelectGuestHouse}
+          onSelectDate={handleSelectDate}
           onRetryGuestHouses={() => void loadGuestHouses()}
         />
 
