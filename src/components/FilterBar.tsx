@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { GuestHouse } from '../api/types';
 import { formatIstDate } from '../utils/datetime';
 
@@ -24,6 +25,18 @@ export function FilterBar({
   onSelectDate,
   onRetryGuestHouses,
 }: FilterBarProps) {
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      setLinkCopied(false);
+    }
+  }
+
   if (guestHouseError) {
     return (
       <section
@@ -101,6 +114,18 @@ export function FilterBar({
           </select>
         </div>
       </div>
+
+      {selectedGuestHouseId && selectedDate ? (
+        <div className="mt-3 flex items-center justify-end border-t border-sandal-100 pt-3">
+          <button
+            type="button"
+            onClick={() => void handleCopyLink()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            {linkCopied ? 'Link copied' : 'Copy shareable link'}
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

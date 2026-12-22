@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getAvailableNightDates,
   getGuestHouses,
@@ -27,6 +27,7 @@ export default function App() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [lastBooking, setLastBooking] = useState<Booking | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
+  const roomsRequestIdRef = useRef(0);
 
   const handlePopState = useCallback(() => {
     setLastBooking(null);
@@ -90,8 +91,10 @@ export default function App() {
   ]);
 
   const loadRooms = useCallback(async (guestHouseId: string, date: string) => {
+    const requestId = ++roomsRequestIdRef.current;
     if (!guestHouseId || !date) {
       setRooms([]);
+      setLoadingRooms(false);
       return;
     }
     setLoadingRooms(true);
@@ -99,14 +102,22 @@ export default function App() {
     setSelectedRoomId(null);
     try {
       const data = await getRooms(guestHouseId, date);
+      if (requestId !== roomsRequestIdRef.current) {
+        return;
+      }
       setRooms(data);
     } catch (error) {
+      if (requestId !== roomsRequestIdRef.current) {
+        return;
+      }
       setRooms([]);
       setRoomsError(
         error instanceof Error ? error.message : 'Unable to load room availability.'
       );
     } finally {
-      setLoadingRooms(false);
+      if (requestId === roomsRequestIdRef.current) {
+        setLoadingRooms(false);
+      }
     }
   }, []);
 
