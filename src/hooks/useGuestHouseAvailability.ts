@@ -35,7 +35,8 @@ export function useGuestHouseAvailability({
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
 
-  // Monotonic counter ensures slow older responses never overwrite newer filter choices.
+  // Monotonic counters ensure slow older responses never overwrite newer state.
+  const guestHousesRequestIdRef = useRef(0);
   const roomsRequestIdRef = useRef(0);
 
   const defaultDate = nightDates[1] ?? nightDates[0] ?? '';
@@ -49,17 +50,22 @@ export function useGuestHouseAvailability({
       : '';
 
   const loadGuestHouses = useCallback(async () => {
+    const requestId = ++guestHousesRequestIdRef.current;
     setLoadingGuestHouses(true);
     setGuestHouseError(null);
     try {
       const data = await getGuestHouses();
+      if (requestId !== guestHousesRequestIdRef.current) return;
       setGuestHouses(data);
     } catch (error) {
+      if (requestId !== guestHousesRequestIdRef.current) return;
       setGuestHouseError(
         error instanceof Error ? error.message : 'Unable to load guest houses.'
       );
     } finally {
-      setLoadingGuestHouses(false);
+      if (requestId === guestHousesRequestIdRef.current) {
+        setLoadingGuestHouses(false);
+      }
     }
   }, []);
 
